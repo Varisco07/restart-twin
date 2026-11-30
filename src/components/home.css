@@ -1,0 +1,45 @@
+.restart-home .hero { background: radial-gradient(ellipse at 73% 50%, #172842 1%, #101216 69%); }
+.restart-home .hero-inner { min-height: clamp(410px, 42vw, 570px); grid-template-columns: minmax(0,.9fr) minmax(0,1.1fr); }
+.restart-home .hero-copy { padding-block: 44px; }
+.restart-home .hero h1 { font-size: clamp(2.65rem,5vw,5rem); letter-spacing: -.07em; margin: 0 0 18px; }
+.restart-home .hero h1 em { color: #83b3ff; }
+.restart-home .hero-copy p { max-width: 33ch; font-size: clamp(1rem,1.8vw,1.24rem); }
+.restart-home .hero-actions { gap: 12px 18px; align-items: center; margin-top: 24px; }
+.restart-home .hero-actions .text-link { padding-block: 10px; }
+.restart-home .hero-visual figcaption { align-items: center; flex-direction: row; gap: 8px; bottom: 10%; right: 6%; font-size: .86rem; padding: 7px 10px; background: #101b2bf4; }
+.restart-home .hero-visual figcaption span { color: #b2c2d8; padding-left: 8px; border-left: 1px solid #3e5471; font-size: .75rem; font-weight: 450; }
+.restart-home .hero-visual { overflow: clip; }
+.restart-home .factory-hero { width: 112%; }
+.home-process { padding-block: clamp(30px,5vw,65px); }
+.home-process h2, .home-context h2, .restart-home .team-section h2 { font-size: clamp(1.7rem, 3.5vw, 2.65rem); margin: 0 0 14px; }
+.home-process ol { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); list-style: none; margin: 18px 0 0; padding: 0; }
+.home-process li { border-top: 1px solid #34465f; padding: 15px 15px 4px 0; display: grid; align-content: start; gap: 7px; }
+.home-process li + li { padding-left: 16px; border-left: 1px solid #34465f; }
+.home-process svg { color: #8eb6ff; }
+.home-process h3 { font-size: 1.12rem; }
+.home-process p { font-size: .93rem; }
+.home-context { background: #141a24; border-block: 1px solid #28374d; scroll-margin-top: 74px; }
+.home-context-inner { display: flex; gap: 18px; justify-content: space-between; align-items: center; padding-block: clamp(26px, 4vw, 48px); }
+.home-context p { max-width: 64ch; }
+.home-context .button { white-space: normal; text-align: center; }
+.restart-home .team-section { padding-block: clamp(32px, 5vw, 62px); }
+.restart-home .team-list { margin-top: 18px; }
+@media (min-width: 761px) { .restart-home .nav-actions { display: none; } }
+@media (max-width: 760px) {
+  .restart-home .hero-inner { grid-template-columns: minmax(0,1fr); min-height: auto; }
+  .restart-home .hero-copy { padding-block: 34px 3px; }
+  .restart-home .hero h1 { font-size: clamp(2.55rem, 10vw, 4rem); margin-bottom: 14px; }
+  .home-desktop-break { display: none; }
+  .restart-home .hero-visual { height: clamp(210px, 60vw, 325px); min-height: 0; }
+  .restart-home .factory-hero { width: min(108%, 565px); }
+  .restart-home .hero-visual figcaption { bottom: 7%; }
+  .home-context-inner { align-items: flex-start; flex-direction: column; }
+}
+@media (max-width: 490px) {
+  .restart-home .hero-actions { gap: 4px 14px; }
+  .restart-home .hero-actions .button { font-size: .88rem; padding: 11px 13px; }
+  .restart-home .hero-actions .text-link { font-size: .84rem; }
+  .home-process ol { display: block; }
+  .home-process li, .home-process li + li { grid-template-columns: auto 1fr; border-left: 0; padding: 11px 0; }
+  .home-process li p { grid-column: 2; }
+}

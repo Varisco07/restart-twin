@@ -1,0 +1,48 @@
+import { useMemo, useState } from 'react'
+import { BookOpen, Boxes, CirclePlay, RotateCcw } from 'lucide-react'
+import { Comparison } from '../components/Comparison'
+import { asset } from '../components/Brand'
+import { FactoryMap } from '../components/FactoryMap'
+import { euros, minutes, planRun, rateAt } from '../simulation/engine'
+import type { ComponentId } from '../simulation/data'
+import { demoInput } from '../simulation/model'
+import { ReportButton } from './RunResult'
+import { templates } from './templates'
+import { Workspace } from './Workspace'
+
+const agenda = ['Il problema', 'La cartiera', 'Il fermo', 'Due piani', 'Valore economico', 'Factory Builder', 'Academy', 'Roadmap']
+const input = demoInput('datacenter')
+
+export default function Presentation({ slide }: { slide?: string }) {
+  const stage = Math.min(7, Math.max(0, Math.floor(Number(slide) || 1) - 1))
+  const [applied, setApplied] = useState(stage > 2)
+  const [selected, setSelected] = useState<ComponentId>('line-a')
+  const plans = useMemo(() => planRun(input), [])
+  const plan = plans.economic
+
+  function restart() {
+    setApplied(false)
+    setSelected('line-a')
+    location.hash = '/presentazione'
+  }
+
+  return <Workspace title="Presentazione Innovation Week" subtitle="Una dimostrazione guidata di 3–5 minuti con uno scenario sintetico ripetibile.">
+    <ol className="workspace-steps presentation-steps">{agenda.map((label, index) => <li key={label} aria-current={index === stage ? 'step' : undefined}><span>{index + 1}</span>{label}</li>)}</ol>
+    <section className="panel work-panel presentation-card">
+      <div className="work-row"><h2>{agenda[stage]}</h2><button className="button button-outline" onClick={restart}><RotateCcw size={16}/> Ripristina demo</button></div>
+      {stage === 0 && <div className="presentation-cover"><div><h3>Quando si ferma una linea, cosa fai ripartire per prima?</h3><p>Una fabbrica ferma produce meno. Restart Twin confronta due ordini di intervento per capire quando può tornare a produrre e quanto cambia il valore stimato della produzione mancata.</p></div><img src={asset('aurora.webp')} alt="Render della Cartiera Aurora" width="1320" height="880"/></div>}
+      {(stage === 1 || stage === 2) && <><p>{stage === 1 ? 'Cartiera Aurora è un’azienda fittizia con tre linee e quattro servizi. La capacità normale è di 25 tonnellate ogni ora.' : input.event.description}</p>
+        {stage === 2 && <div className="work-actions"><button className="button button-primary" onClick={() => setApplied(true)}><CirclePlay size={17}/> Simula interruzione</button>{applied && <p role="status">A e B ferme. La Linea C continua a produrre {rateAt(plan, 0)} t/h.</p>}</div>}
+        <div className="map-stage presentation-map"><FactoryMap plan={stage === 2 && applied ? plan : undefined} minute={0} selected={selected} onSelect={setSelected} connections/></div></>}
+      {stage === 3 && <Comparison plans={{ traditional: plans.traditional, optimized: plan }} factory={input.factory} goal="economic"/>}
+      {stage === 4 && <div className="presentation-economics"><strong>{euros(plans.traditional.loss - plan.loss)}</strong><p>di produzione mancata stimata in meno con la strategia economica. La prima linea riparte a {minutes(plan.restart)}. Il ripristino completo avviene a {minutes(plan.full)} per entrambi i piani.</p><p>La differenza si riferisce a dati sintetici e al valore della produzione nelle prime 12 ore. Profitto e danno effettivo richiedono altre informazioni.</p><ReportButton input={input} goal="economic"/></div>}
+      {stage === 5 && <><p>Factory Builder permette di scegliere un modello, aggiungere macchinari e servizi, definire cosa deve ripartire prima e lanciare una simulazione.</p><ul className="presentation-list">{templates.slice(0, 3).map(item => <li key={item.id}><strong>{item.title}</strong><span>{item.note}</span></li>)}</ul><div className="work-actions"><a href="#/builder" className="button button-outline"><Boxes size={17}/> Apri Factory Builder</a></div></>}
+      {stage === 6 && <><p>Con l’Academy si impara a leggere le dipendenze senza conoscenze tecniche. In Challenge Mode si sceglie l’ordine degli interventi e si vede l’effetto sulle linee.</p><div className="work-actions"><a href="#/academy/cartiera-aurora" className="button button-outline"><BookOpen size={17}/> Esplora la cartiera</a><a href="#/challenge" className="button button-outline">Apri Challenge Mode</a></div></>}
+      {stage === 7 && <ul className="presentation-list"><li><strong>Fase 1</strong><span>Simulatore, confronto, What If e Academy.</span></li><li><strong>Fase 2 · Innovation Week</strong><span>Factory Builder, obiettivi selezionabili, report, Challenge e storico.</span></li><li><strong>Fase 3 · Gennaio/febbraio 2027</strong><span>Valutazione di IA per interpretare i risultati e assistere le decisioni, con verifica di possibili integrazioni reali.</span></li></ul>}
+      <nav className="work-actions presentation-nav" aria-label="Passi della presentazione">
+        {stage > 0 && <a className="button button-outline" href={`#/presentazione/${stage}`}>Indietro</a>}
+        {stage === 2 && !applied ? <span>Avvia l’interruzione per proseguire.</span> : stage < 7 ? <a className="button button-primary" href={`#/presentazione/${stage + 2}`}>Continua</a> : <a className="button button-primary" href="#/simulatore">Prova la control room</a>}
+      </nav>
+    </section>
+  </Workspace>
+}

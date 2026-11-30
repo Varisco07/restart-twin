@@ -1,0 +1,67 @@
+import { useMemo, useState } from 'react'
+import { Download, Save } from 'lucide-react'
+import { Comparison } from '../components/Comparison'
+import { statusLabel } from '../components/FactoryMap'
+import { assetStatus, capacityAt, decimal, goals, minutes, planRun } from '../simulation/engine'
+import type { Goal } from '../simulation/engine'
+import { kindLabel } from '../simulation/model'
+import type { RunInput } from '../simulation/model'
+import { saveRun } from './storage'
+
+export function GoalPicker({ goal, onChange }: { goal: Goal; onChange: (goal: Goal) => void }) {
+  return <label className="goal-picker">Obiettivo di Restart Twin
+    <select value={goal} onChange={event => onChange(event.target.value as Goal)}>{Object.entries(goals).map(([key, option]) => <option key={key} value={key}>{option.label}</option>)}</select>
+  </label>
+}
+
+export function ReportButton({ input, goal }: { input: RunInput; goal: Goal }) {
+  const [message, setMessage] = useState('')
+  const [busy, setBusy] = useState(false)
+  async function download() {
+    setBusy(true)
+    setMessage('')
+    try {
+      const { makeReport } = await import('./report')
+      makeReport(input, goal).save(`Restart-Twin-${input.factory.name.replace(/[^\p{L}\p{N}]+/gu, '-').slice(0, 60)}.pdf`)
+      setMessage('Report generato.')
+    } catch {
+      setMessage('Il PDF non è stato generato. Riprova.')
+    } finally {
+      setBusy(false)
+    }
+  }
+  return <div className="report-action"><button className="button button-outline" disabled={busy} onClick={() => void download()}><Download size={17}/> {busy ? 'Generazione PDF…' : 'Scarica report PDF'}</button>{message && <small role="status">{message}</small>}</div>
+}
+
+export function RunResult({ input, initialGoal = 'economic', runId }: { input: RunInput; initialGoal?: Goal; runId?: string }) {
+  const [goal, setGoal] = useState<Goal>(initialGoal)
+  const [minute, setMinute] = useState(0)
+  const [id, setId] = useState(runId)
+  const [message, setMessage] = useState('')
+  const plans = useMemo(() => planRun(input), [input])
+  const plan = plans[goal]
+  const clock = Math.min(minute, plan.full)
+  const { factory } = input
+  function save() {
+    const item = saveRun(input, goal, id)
+    if (item) setId(item.id)
+    setMessage(item ? 'Simulazione salvata in questo browser.' : 'Salvataggio non riuscito. Lo spazio locale potrebbe essere esaurito.')
+  }
+  return <section className="result-flow" aria-label="Risultato della simulazione">
+    <div className="work-row">
+      <div><h2>{input.event.name}</h2><p>{input.event.description}</p></div>
+      <GoalPicker goal={goal} onChange={value => { setGoal(value); setMinute(0) }}/>
+    </div>
+    <Comparison plans={{ traditional: plans.traditional, optimized: plan }} goal={goal} factory={factory}/>
+    <div className="panel work-panel">
+      <div className="work-row"><div><h3>Ripresa della fabbrica</h3><p>Sposta il cursore per seguire lo stato dei componenti.</p></div><strong>{minutes(clock)} · {decimal(capacityAt(plan, clock, factory.assets))} {factory.unit}/h</strong></div>
+      <input type="range" aria-label="Tempo simulato" aria-valuetext={minutes(clock)} min="0" max={plan.full} value={clock} onChange={event => setMinute(Number(event.target.value))}/>
+      <ul className="asset-status-list">{factory.assets.map(asset => {
+        const status = assetStatus(plan, asset.id, clock, factory.assets)
+        const step = plan.steps.find(item => item.id === asset.id)
+        return <li key={asset.id}><div><strong>{asset.name}</strong><small>{kindLabel[asset.kind]}</small></div><span className={`pill ${status}`}>{statusLabel[status]}</span>{step && <button className="text-link" onClick={() => setMinute(step.end)}>Torna operativo a {minutes(step.end)}</button>}</li>
+      })}</ul>
+    </div>
+    <div className="work-actions"><ReportButton input={input} goal={goal}/><button className="button button-outline" onClick={save}><Save size={16}/> Salva nello storico</button>{message && <p role="status">{message}</p>}</div>
+  </section>
+}
