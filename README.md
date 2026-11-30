@@ -2,16 +2,63 @@
 
 Prototipo dell’Innovation Week per la simulazione delle interruzioni produttive in una cartiera immaginaria. Include il sito istituzionale, la Restart Twin Academy e la control room della Cartiera Aurora con tutorial guidato.
 
-## Avvio locale
+## Avvio su Windows
 
-Requisiti: Node.js 20.19+ oppure 22.12+ e npm.
+### 1. Installa Node.js
 
-```sh
+Scarica e installa [Node.js LTS](https://nodejs.org/), versione 22.12 o successiva. L’installazione include npm. Se avevi già aperto il terminale, chiudilo e riaprilo dopo l’installazione. Puoi controllare con `node -v` e `npm -v`.
+
+### 2. Apri il terminale nella cartella giusta
+
+Scarica **Restart-Twin-Completo.zip** dalla sezione **Assets** della [release su GitHub](https://github.com/Varisco07/restart-twin/releases/latest). In Esplora file, fai clic destro sullo ZIP e scegli **Estrai tutto**. Apri la cartella estratta e poi la sottocartella **Restart Twin**.
+
+```text
+Restart-Twin-Completo/
+└── Restart Twin/
+    ├── package.json
+    ├── package-lock.json
+    └── README.md
+```
+
+Quando vedi `package.json` e `package-lock.json`, clicca nella barra dell’indirizzo di Esplora file, scrivi `cmd` e premi **Invio**. Il Prompt dei comandi si apre già nella directory corretta.
+
+Se hai già un Prompt aperto e hai estratto la cartella esterna direttamente sul Desktop, puoi arrivarci con questi comandi:
+
+```bat
+cd /d "%USERPROFILE%\Desktop\Restart-Twin-Completo\Restart Twin"
+dir package*.json
+```
+
+Se hai estratto il progetto altrove o lo hai clonato da GitHub, usa il percorso della cartella che contiene i due file `package*.json`. Il metodo con la barra dell’indirizzo funziona anche quando il Desktop è su OneDrive.
+
+### 3. Installa le dipendenze e avvia il sito
+
+La prima volta, esegui questo comando. Serve una connessione Internet.
+
+```bat
 npm ci
+```
+
+Aspetta che ricompaia il prompt nella cartella del progetto. Se l’installazione è riuscita, esegui:
+
+```bat
 npm run dev
 ```
 
-Apri l’indirizzo indicato da Vite. Il pulsante **Prova la demo guidata** apre il tutorial nella control room. **Crea un’azienda** apre Factory Builder, **Impara** apre l’Academy e **Risultati** apre lo storico.
+Quando compare la riga **Local**, apri nel browser l’indirizzo esatto che mostra, di solito `http://localhost:5173/`. Se Vite sceglie un’altra porta, usa quella indicata. Lascia il terminale aperto mentre usi il sito. Per fermarlo premi **Ctrl+C**. La volta successiva basta tornare nella cartella del progetto ed eseguire di nuovo `npm run dev`.
+
+### Se il sito non parte
+
+| Messaggio | Cosa fare |
+| --- | --- |
+| `EUSAGE` e riferimento a `package-lock.json` dopo `npm ci` | Entra nella sottocartella **Restart Twin** e controlla con `dir package*.json`. |
+| `ENOENT` e riferimento a `package.json` dopo `npm run dev` | Apri il Prompt dalla cartella che contiene `package.json`, quindi ripeti il comando. |
+| `npm` non riconosciuto | Installa Node.js LTS e riapri il terminale. |
+| `ERR_CONNECTION_REFUSED` nel browser | Controlla che `npm run dev` sia ancora in esecuzione e apri l’indirizzo accanto a **Local**. Se quella riga manca, leggi l’errore nel terminale. |
+
+## Prima prova
+
+Dalla home, scegli **Prova la demo guidata**. Seleziona un guasto, premi **Simula interruzione** e guarda quali linee si fermano. Poi apri **Confronta le ripartenze** per vedere quando riparte la prima linea e come cambia il valore stimato della produzione mancata. Se conosci già la demo puoi scegliere **Apri il simulatore**.
 
 ## Academy e tutorial
 
@@ -32,7 +79,7 @@ Apri l’indirizzo locale indicato da Vite. La cartella `dist/` può anche esser
 
 1. Seleziona **Data center indisponibile** e premi **Simula interruzione**.
 2. Seleziona un elemento nel modellino per leggerne lo stato e le dipendenze.
-3. Apri **Confronto** per leggere i risultati e la motivazione. Lo scenario **Backup indisponibile** mostra un caso in cui le strategie danno gli stessi risultati.
+3. Premi **Confronta le ripartenze** per vedere la sintesi. Apri **Tabella, grafico e metodo** per i dettagli. Lo scenario **Backup indisponibile** mostra un caso in cui le strategie danno gli stessi risultati.
 4. Usa **Riproduci**, il cursore o le tappe per osservare il ripristino. Il menu della timeline seleziona la strategia.
 5. Modifica durate, valore per tonnellata, squadre o priorità in **What If**. **Riavvia** ripristina scenario e parametri iniziali.
 
@@ -42,7 +89,7 @@ Apri l’indirizzo locale indicato da Vite. La cartella `dist/` può anche esser
 2. Dai un nome all’azienda, configura componenti, valore della produzione e squadre. Una dipendenza indica ciò che deve ripartire prima. Puoi salvare e riaprire la configurazione nello stesso browser.
 3. Scegli almeno un componente indisponibile e premi **Simula la mia azienda**.
 4. Confronta gli obiettivi **Economica**, **Ripartenza rapida** e **Bilanciata** con il piano tradizionale. **Scarica report PDF** elabora il file sul dispositivo.
-5. **Risultati** conserva i casi nel browser, permette di confrontarne due, ricalcolarli, modificare una copia o cancellarli. Usa **Salva nello storico** per memorizzare un obiettivo o parametri modificati dopo la prima simulazione.
+5. **Storico** conserva i casi nel browser, permette di confrontarne due, ricalcolarli, modificare una copia o cancellarli. Usa **Salva nello storico** per memorizzare un obiettivo o parametri modificati dopo la prima simulazione.
 
 ## Presentazione Innovation Week
 
