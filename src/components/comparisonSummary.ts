@@ -1,4 +1,4 @@
-import { euros, minutes } from '../simulation/engine'
+import { euros, minutes, referencePlanLabel } from '../simulation/engine'
 import type { Plan } from '../simulation/engine'
 
 export const firstRestart = (plan: Plan) => plan.restart ? minutes(plan.restart) : 'Nessun fermo'
@@ -12,10 +12,10 @@ export function comparisonSummary(traditional: Plan, proposed: Plan) {
   const otherChanges = [
     traditional.full === proposed.full
       ? `Ripristino completo in ${minutes(proposed.full)} con entrambi i piani.`
-      : `Ripristino completo: ${minutes(traditional.full)} con il tradizionale, ${minutes(proposed.full)} con Restart Twin.`,
+      : `Ripristino completo: ${minutes(traditional.full)} con «${referencePlanLabel}», ${minutes(proposed.full)} con Restart Twin.`,
   ]
   if (traditional.lateOrders !== proposed.lateOrders) {
-    otherChanges.push(`Ordini a rischio: ${traditional.lateOrders} con il tradizionale, ${proposed.lateOrders} con Restart Twin.`)
+    otherChanges.push(`Ordini a rischio: ${traditional.lateOrders} con «${referencePlanLabel}», ${proposed.lateOrders} con Restart Twin.`)
   }
   return {
     restart: {

@@ -11,8 +11,12 @@ export type Goal = 'economic' | 'quick' | 'balanced'
 export type Strategy = 'traditional' | 'optimized'
 export type PlanSet = Record<Goal | Strategy, Plan>
 
+export const referencePlanLabel = 'Priorità ai servizi'
+export const selectedPlanLabel = 'Restart Twin'
+export const evaluatedPlanDescription = 'Restart Twin mostra il miglior piano tra quelli valutati dal modello per l’obiettivo scelto.'
+
 export const goals = {
-  economic: { label: 'Economica', description: 'Riduce il valore stimato della produzione mancata. A parità, preferisce la prima ripartenza più rapida.' },
+  economic: { label: 'Minore perdita di produzione', description: 'Riduce il valore stimato della produzione mancata. A parità, preferisce la prima ripartenza più rapida.' },
   quick: { label: 'Ripartenza rapida', description: 'Anticipa la prima linea coinvolta che torna a produrre. A parità, preferisce la perdita stimata minore.' },
   balanced: { label: 'Bilanciata', description: 'Combina impatto economico, linea che riparte per prima, ripristino completo e impatto ponderato per importanza.' },
 } satisfies Record<Goal, { label: string; description: string }>
@@ -184,7 +188,7 @@ export function outcome(traditional: Plan, selected: Plan, goal: Goal) {
   const firstLine = selected.steps.find(step => step.end === selected.restart)
   return {
     reason: goals[goal].description,
-    financial: delta > 0 ? `Il piano Restart Twin stima ${euros(delta)} in meno di produzione mancata.` : delta < 0 ? `Il piano tradizionale è più conveniente per questo indicatore, di ${euros(-delta)}.` : 'I due piani stimano lo stesso valore della produzione mancata.',
+    financial: delta > 0 ? `Il piano Restart Twin stima ${euros(delta)} in meno di produzione mancata.` : delta < 0 ? `Il piano «${referencePlanLabel}» è più conveniente per questo indicatore, di ${euros(-delta)}.` : 'I due piani stimano lo stesso valore della produzione mancata.',
     timing: !selected.restart ? 'Nessuna linea si ferma.' : restart === 0 ? 'La prima linea riparte allo stesso minuto.' : `La prima linea riparte ${minutes(Math.abs(restart))} ${restart > 0 ? 'prima' : 'dopo'} con Restart Twin.`,
     completion: full === 0 ? 'Il ripristino completo richiede lo stesso tempo.' : `Il ripristino completo richiede ${minutes(Math.abs(full))} ${full > 0 ? 'in meno' : 'in più'} con Restart Twin.`,
     next: firstLine && selected.restart ? `Verifica la disponibilità dei prerequisiti e della squadra assegnata alla prima ripartenza, prevista a ${minutes(selected.restart)}.` : 'Valuta se dare priorità alla verifica dei servizi rimasti indisponibili.',

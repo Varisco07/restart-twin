@@ -48,6 +48,20 @@ export function saveRun(input: RunInput, goal: Goal, id?: string, storage?: Stor
   return write(runsKey, [item, ...getRuns(storage).filter(run => run.id !== item.id)], storage) ? item : undefined
 }
 
+export function saveDemoResult(input: RunInput, goal: Goal, storage?: Storage): 'saved' | 'existing' | 'failed' {
+  if (input.factory.id !== 'aurora' || !input.demoScenario || validateRun(input)) return 'failed'
+  const runs = getRuns(storage)
+  const exists = runs.some(run => run.input.factory.id === 'aurora' &&
+    run.input.demoScenario === input.demoScenario && run.goal === goal &&
+    run.input.durationPercent === input.durationPercent &&
+    run.input.factory.teams === input.factory.teams &&
+    run.input.factory.euroPerUnit === input.factory.euroPerUnit &&
+    input.factory.assets.every(asset => run.input.factory.assets.some(previous => previous.id === asset.id && previous.priority === asset.priority)))
+  if (exists) return 'existing'
+  const item = { id: recordId(), input, goal, savedAt: new Date().toISOString() }
+  return write(runsKey, [item, ...runs], storage) ? 'saved' : 'failed'
+}
+
 export function removeRun(id: string, storage?: Storage) {
   return write(runsKey, getRuns(storage).filter(run => run.id !== id), storage)
 }

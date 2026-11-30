@@ -2,11 +2,11 @@ import { Activity, ArrowLeft, BookOpen, ChartNoAxesCombined, ChevronDown, Clock3
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { defaults, lines, scenarios, services } from '../simulation/data'
 import type { ComponentId, Parameters, ScenarioId } from '../simulation/data'
-import { goals, minutes, planRun, rateAt, statusAt } from '../simulation/engine'
+import { goals, minutes, referencePlanLabel, planRun, rateAt, statusAt } from '../simulation/engine'
 import type { Goal } from '../simulation/engine'
 import { demoInput } from '../simulation/model'
 import { GoalPicker, ReportButton } from '../workspace/RunResult'
-import { saveRun } from '../workspace/storage'
+import { saveDemoResult } from '../workspace/storage'
 import '../workspace/workspace.css'
 import { Brand } from './Brand'
 import { FactoryMap, statusLabel } from './FactoryMap'
@@ -30,7 +30,6 @@ export default function Simulator({ guided }: { guided: boolean }) {
   const [parameters, setParameters] = useState<Parameters>(defaults)
   const [strategy, setStrategy] = useState<'optimized' | 'traditional'>('optimized')
   const [goal, setGoal] = useState<Goal>('economic')
-  const [runId, setRunId] = useState<string>()
   const [saveNotice, setSaveNotice] = useState('')
   const [minute, setMinute] = useState(0)
   const [playing, setPlaying] = useState(false)
@@ -138,7 +137,6 @@ export default function Simulator({ guided }: { guided: boolean }) {
     setParameters(defaults)
     setStrategy('optimized')
     setGoal('economic')
-    setRunId(undefined)
     setSaveNotice('')
     setComponent('line-a')
     setConnections(false)
@@ -149,9 +147,7 @@ export default function Simulator({ guided }: { guided: boolean }) {
   function selectScenario() {
     resetClock()
     setScenario(picker)
-    const saved = saveRun(demoInput(picker, parameters), goal)
-    setRunId(saved?.id)
-    setSaveNotice(saved ? '' : 'Storico locale non disponibile.')
+    setSaveNotice('')
     if (tutorialStep !== undefined) {
       setTutorialSimulated(true)
       setTutorialCompared(false)
@@ -258,15 +254,15 @@ export default function Simulator({ guided }: { guided: boolean }) {
         </section>
         {compared && runInput && <section id="confronto" tabIndex={-1} className="sim-section" aria-labelledby="comparison-title">
           <div className="sim-section-head"><h2 id="comparison-title">3. Confronta le ripartenze</h2><p>Stesso guasto e stesse risorse. I piani cambiano l’ordine degli interventi.</p></div>
-          <ComparisonSummary plans={compared}/>
+          <ComparisonSummary plans={compared} factory={runInput.factory}/>
           <div className="result-settings">
-            <GoalPicker goal={goal} onChange={value => { resetClock(); setGoal(value); setStrategy('optimized') }}/>
+            <GoalPicker goal={goal} onChange={value => { resetClock(); setSaveNotice(''); setGoal(value); setStrategy('optimized') }}/>
             <details className="sim-disclosure"><summary>Tabella, grafico e metodo</summary>
               <Comparison plans={compared} goal={goal} compact/>
             </details>
           </div>
             <div className="work-actions"><ReportButton input={runInput} goal={goal}/>
-              <button className="button button-outline" onClick={() => { const saved = saveRun(runInput, goal, runId); if (saved) setRunId(saved.id); setSaveNotice(saved ? 'Risultato aggiornato nello storico.' : 'Salvataggio locale non disponibile.') }}>Salva nello storico</button>
+              <button className="button button-outline" onClick={() => { const result = saveDemoResult(runInput, goal); setSaveNotice(result === 'saved' ? 'Risultato salvato nello storico.' : result === 'existing' ? 'Questo risultato è già nello storico.' : 'Salvataggio locale non disponibile.') }}>Salva nello storico</button>
               <a className="button button-outline" href="#/storico">Apri lo storico</a>
               {saveNotice && <p role="status">{saveNotice}</p>}
             </div>
@@ -274,7 +270,7 @@ export default function Simulator({ guided }: { guided: boolean }) {
         {plan && (
           <section id="ripristino" tabIndex={-1} className="panel timeline-panel sim-section">
             <div className="timeline-head"><div><h2>Timeline di ripristino</h2><p>{plan ? `${minutes(clock)} / ${minutes(end)} · Tempo simulato` : 'Avvia uno scenario per riprodurre il ritorno in funzione.'}</p></div>
-              <div className="timeline-actions"><label className="select-wrap"><span className="sr-only">Strategia in riproduzione</span><select disabled={!plan} value={strategy} onChange={event => { resetClock(); setStrategy(event.target.value as 'optimized' | 'traditional') }}><option value="optimized">Restart Twin · {goals[goal].label}</option><option value="traditional">Tradizionale</option></select><ChevronDown size={15}/></label>
+              <div className="timeline-actions"><label className="select-wrap"><span className="sr-only">Strategia in riproduzione</span><select disabled={!plan} value={strategy} onChange={event => { resetClock(); setStrategy(event.target.value as 'optimized' | 'traditional') }}><option value="optimized">Restart Twin · {goals[goal].label}</option><option value="traditional">{referencePlanLabel}</option></select><ChevronDown size={15}/></label>
                 <button className="button button-outline" disabled={!plan} onClick={togglePlayback}>{running ? <Pause size={16}/> : <Play size={16}/>} {running ? 'Pausa' : clock >= end && plan ? 'Ripeti' : 'Riproduci'}</button>
               </div>
             </div>
@@ -288,7 +284,7 @@ export default function Simulator({ guided }: { guided: boolean }) {
         )}
         <section id="what-if" tabIndex={-1} className="sim-section">
           <div className="sim-section-head"><h2>What If</h2><p>Varia le ipotesi e osserva come cambiano i piani. Ogni modifica riporta la timeline all’inizio.</p></div>
-          <WhatIf parameters={parameters} onChange={value => { resetClock(); setParameters(value) }}/>
+          <WhatIf parameters={parameters} onChange={value => { resetClock(); setSaveNotice(''); setParameters(value) }}/>
         </section>
       </main>
     </div>

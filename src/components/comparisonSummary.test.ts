@@ -26,6 +26,6 @@ describe('Sintesi delle ripartenze', () => {
     )
     expect(comparison.restart.change).toBe('5 min prima con Restart Twin.')
     expect(comparison.value.change).toBe(`${euros(50)} in più con Restart Twin.`)
-    expect(comparison.otherChanges[1]).toContain('1 con il tradizionale, 2 con Restart Twin')
+    expect(comparison.otherChanges[1]).toContain('1 con «Priorità ai servizi», 2 con Restart Twin')
   })
 })

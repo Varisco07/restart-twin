@@ -7,7 +7,7 @@ import { GoalPicker } from '../workspace/RunResult'
 import '../workspace/workspace.css'
 import { defaults, factoryRate, lines, scenarios, services } from '../simulation/data'
 import type { ComponentId, ScenarioId, ServiceId } from '../simulation/data'
-import { minutes, planRun, rateAt } from '../simulation/engine'
+import { minutes, planRun, rateAt, referencePlanLabel, evaluatedPlanDescription } from '../simulation/engine'
 import type { Goal } from '../simulation/engine'
 import { demoInput } from '../simulation/model'
 
@@ -88,7 +88,7 @@ export function InterruptionStory() {
     `Le tre linee sono disponibili. La capacità complessiva è ${factoryRate} t/h.`,
     'I servizi della sala server diventano indisponibili. La rete interna resta operativa.',
     `A e B si fermano, mentre la Linea C mantiene ${rateAt(plan, minute)} t/h in questa fase.`,
-    `Con le ipotesi iniziali, la prima linea riparte dopo ${minutes(plans.economic.restart)} con Restart Twin e ${minutes(plans.traditional.restart)} con il piano tradizionale.`,
+    `Con le ipotesi iniziali, la prima linea riparte dopo ${minutes(plans.economic.restart)} con Restart Twin e ${minutes(plans.traditional.restart)} con «${referencePlanLabel}».`,
     `Dopo ${minutes(plans.economic.full)} tutti i componenti sono operativi.`,
   ]
   return <div className="academy-panel story">
@@ -104,7 +104,7 @@ export function StrategyExercise() {
   const [goal, setGoal] = useState<Goal>('economic')
   const plans = useMemo(() => planRun(demoInput(scenario, { ...defaults, teams })), [scenario, teams])
   return <>
-    <p className="lesson-lead">Per ogni scenario il motore ricava gli interventi dalle dipendenze della cartiera. Il piano tradizionale usa l’ordine servizi → linee. Restart Twin valuta gli ordini compatibili con le dipendenze e con le squadre disponibili. Puoi dare priorità al valore della produzione, alla prima ripartenza o a un equilibrio fra i due.</p>
+    <p className="lesson-lead">Per ogni scenario il motore ricava gli interventi dalle dipendenze della cartiera. Il piano «{referencePlanLabel}» dà precedenza ai servizi disponibili per il ripristino. {evaluatedPlanDescription} Puoi dare priorità al valore della produzione, alla prima ripartenza o a un equilibrio fra i due.</p>
     <div className="academy-panel strategy-filters">
       <label>Scenario<select value={scenario} onChange={event => setScenario(event.target.value as ScenarioId)}>{scenarios.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
       <label>Squadre<select value={teams} onChange={event => setTeams(Number(event.target.value))}>{[1, 2, 3].map(value => <option key={value} value={value}>{value}</option>)}</select></label>

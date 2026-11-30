@@ -3,7 +3,7 @@ import { defaults } from '../simulation/data'
 import { assetStatus, evaluateSelection, outcome, planRun, readyTasks } from '../simulation/engine'
 import { demoInput, validateFactory, validateRun } from '../simulation/model'
 import { makeReport } from './report'
-import { getFactories, getRuns, removeRun, saveFactory, saveRun } from './storage'
+import { getFactories, getRuns, removeRun, saveDemoResult, saveFactory, saveRun } from './storage'
 import { factoryFrom, newAsset, templates } from './templates'
 
 function storageFixture(): Storage {
@@ -25,7 +25,7 @@ describe('Strategie', () => {
     expect(plans.traditional.loss).toBeCloseTo(31620)
     expect(plans.optimized.loss).toBeCloseTo(33603.33)
     expect(plans.economic.loss).toBeLessThanOrEqual(plans.traditional.loss)
-    expect(outcome(plans.traditional, plans.optimized, 'balanced').financial).toContain('tradizionale è più conveniente')
+    expect(outcome(plans.traditional, plans.optimized, 'balanced').financial).toContain('Priorità ai servizi» è più conveniente')
   })
 
   it('mantiene i risultati della demo principale e confronta ogni obiettivo col piano tradizionale', () => {
@@ -106,4 +106,29 @@ describe('Storico e report', () => {
     expect(pdf.output().startsWith('%PDF-')).toBe(true)
     expect(pdf.output('arraybuffer').byteLength).toBeGreaterThan(3100)
   })
+})
+
+it('salva solo su richiesta, riusa i risultati uguali e conserva gli scenari precedenti', () => {
+  const storage = storageFixture()
+  const input = demoInput('datacenter')
+  planRun(input)
+  expect(getRuns(storage)).toEqual([])
+  expect(saveDemoResult(input, 'economic', storage)).toBe('saved')
+  const original = getRuns(storage)[0]
+  expect(saveDemoResult(demoInput('datacenter'), 'economic', storage)).toBe('existing')
+  expect(getRuns(storage)).toEqual([original])
+  const modified = demoInput('datacenter', { ...defaults, teams: 2 })
+  planRun(modified)
+  expect(getRuns(storage)).toEqual([original])
+  expect(saveDemoResult(modified, 'economic', storage)).toBe('saved')
+  expect(saveDemoResult(demoInput('backup'), 'economic', storage)).toBe('saved')
+  expect(getRuns(storage)).toHaveLength(3)
+  expect(getRuns(storage)[2]).toEqual(original)
+})
+
+it('riconosce un risultato Aurora salvato dalla versione precedente', () => {
+  const storage = storageFixture()
+  const original = saveRun(demoInput('datacenter'), 'economic', undefined, storage)
+  expect(saveDemoResult(demoInput('datacenter'), 'economic', storage)).toBe('existing')
+  expect(getRuns(storage)).toEqual([original])
 })

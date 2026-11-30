@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Play, RotateCcw } from 'lucide-react'
-import { decimal, euros, evaluateSelection, minutes, planRun, readyTasks } from '../simulation/engine'
+import { decimal, euros, evaluateSelection, minutes, planRun, readyTasks, referencePlanLabel, goals } from '../simulation/engine'
 import type { Plan } from '../simulation/engine'
 import { demoInput } from '../simulation/model'
 import type { RunInput } from '../simulation/model'
@@ -25,17 +25,17 @@ function Results({ player, input }: { player: Plan; input: RunInput }) {
   const deltaRestart = player.restart - target.restart
   const changed = target.steps.filter(task => (player.steps.find(step => step.id === task.id)?.end ?? 0) > task.end).sort((a, b) => a.end - b.end)
   return <div className="challenge-result">
-    <div className="panel work-panel"><div className="work-row"><div><h3>Punteggio di produzione</h3><p>{decimal(player.output)} su {decimal(target.output)} {input.factory.unit} prodotte rispetto alla strategia economica, nelle prime 12 ore.</p></div><strong className="score">{percentage} / 100</strong></div></div>
+    <div className="panel work-panel"><div className="work-row"><div><h3>Punteggio di produzione</h3><p>{decimal(player.output)} su {decimal(target.output)} {input.factory.unit} prodotte rispetto all’obiettivo «{goals.economic.label}», nelle prime 12 ore.</p></div><strong className="score">{percentage} / 100</strong></div></div>
     <div className="panel work-panel">
       <h3>Come è andata</h3>
-      <table className="metric-table challenge-table"><thead><tr><th>Indicatore</th><th>Tu</th><th>Tradizionale</th><th>Restart Twin</th></tr></thead><tbody>
+      <table className="metric-table challenge-table"><thead><tr><th>Indicatore</th><th>Tu</th><th>{referencePlanLabel}</th><th>Restart Twin</th></tr></thead><tbody>
         {[
           { name: 'Valore produzione mancata', format: (p: Plan) => euros(p.loss) },
           { name: 'Prima linea riavviata', format: (p: Plan) => minutes(p.restart) },
           { name: 'Ripristino completo', format: (p: Plan) => minutes(p.full) },
         ].map(({ name, format }) => <tr key={name}><th scope="row">{name}</th>{[player, plans.traditional, target].map((plan, index) => <td key={index}>{format(plan)}</td>)}</tr>)}
       </tbody></table>
-      <p>{loss > 0 ? `La tua sequenza stima ${euros(loss)} in più di produzione mancata rispetto al piano economico.` : 'La tua sequenza raggiunge lo stesso risultato economico del piano Restart Twin.'} {deltaRestart ? `La tua prima linea riparte ${minutes(Math.abs(deltaRestart))} ${deltaRestart > 0 ? 'dopo' : 'prima'}.` : 'La prima linea riparte allo stesso minuto.'}</p>
+      <p>{loss > 0 ? `La tua sequenza stima ${euros(loss)} in più di produzione mancata rispetto al piano «${goals.economic.label}».` : 'La tua sequenza raggiunge lo stesso risultato economico del piano Restart Twin.'} {deltaRestart ? `La tua prima linea riparte ${minutes(Math.abs(deltaRestart))} ${deltaRestart > 0 ? 'dopo' : 'prima'}.` : 'La prima linea riparte allo stesso minuto.'}</p>
       <p>{changed.length ? `Per migliorare, prova ad anticipare «${changed[0].name}»: nella sequenza Restart Twin l’intervento si conclude a ${minutes(changed[0].end)}.` : 'Hai ottenuto una sequenza competitiva. Prova il livello successivo per esercitarti con altri vincoli.'}</p>
     </div>
   </div>

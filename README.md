@@ -88,7 +88,7 @@ Apri l’indirizzo locale indicato da Vite. La cartella `dist/` può anche esser
 1. Apri **Crea un’azienda** e scegli **Cartiera**, **Azienda manifatturiera**, **Azienda di logistica** oppure **Da zero**.
 2. Dai un nome all’azienda, configura componenti, valore della produzione e squadre. Una dipendenza indica ciò che deve ripartire prima. Puoi salvare e riaprire la configurazione nello stesso browser.
 3. Scegli almeno un componente indisponibile e premi **Simula la mia azienda**.
-4. Confronta gli obiettivi **Economica**, **Ripartenza rapida** e **Bilanciata** con il piano tradizionale. **Scarica report PDF** elabora il file sul dispositivo.
+4. Confronta gli obiettivi **Minore perdita di produzione**, **Ripartenza rapida** e **Bilanciata** con il piano «Priorità ai servizi». **Scarica report PDF** elabora il file sul dispositivo.
 5. **Storico** conserva i casi nel browser, permette di confrontarne due, ricalcolarli, modificare una copia o cancellarli. Usa **Salva nello storico** per memorizzare un obiettivo o parametri modificati dopo la prima simulazione.
 
 ## Presentazione Innovation Week
@@ -98,7 +98,7 @@ Apri **Presentazione Innovation Week** in fondo alla homepage oppure visita `/#/
 ## Modello della simulazione
 
 - I dati sintetici definiscono quattro servizi, tre linee, capacità nominali, dipendenze, durate e soglie di ritardo.
-- Il piano tradizionale assegna gli interventi nell’ordine IT → linee. Il piano proposto esplora gli ordini compatibili con le dipendenze. Per ciascun ordine assegna gli interventi alla prima disponibilità compatibile. Ogni squadra esegue un solo intervento alla volta.
+- Il piano «Priorità ai servizi» assegna gli interventi nell’ordine IT → linee. Il piano proposto esplora gli ordini compatibili con le dipendenze. Per ciascun ordine assegna gli interventi alla prima disponibilità compatibile. Ogni squadra esegue un solo intervento alla volta.
 - L’obiettivo economico minimizza il valore della produzione mancata nelle prime 12 ore. L’obiettivo rapido anticipa la prima linea interessata. Il bilanciato combina produzione mancata, importanza e tempi. I tre obiettivi includono il tradizionale tra i candidati e spiegano lo scarto ottenuto. Il valore stimato si riferisce alla produzione mancata. Profitto, costi e danni effettivi richiedono dati aggiuntivi.
 - Il momento della ripartenza è quello della prima linea coinvolta a tornare operativa. Il ripristino completo richiede la conclusione di ogni intervento, anche quando una parte della fabbrica produce già.
 - La produzione si misura sommando il tempo operativo per la capacità di ogni linea. Gli ordini potenzialmente in ritardo si stimano dalla produzione non effettuata dopo la soglia di ciascuna linea, convertita in ordini equivalenti. Il modello assume capacità costante dopo l’avvio.

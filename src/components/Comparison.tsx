@@ -1,7 +1,8 @@
 import { ChartNoAxesCombined, GitBranch } from 'lucide-react'
 import { factoryRate, lines } from '../simulation/data'
-import { capacityAt, decimal, minutes, outcome, rateAt } from '../simulation/engine'
+import { capacityAt, decimal, minutes, outcome, rateAt, referencePlanLabel, evaluatedPlanDescription } from '../simulation/engine'
 import type { Goal, Plan, Strategy } from '../simulation/engine'
+import { FirstRestartDecision } from './FirstRestartDecision'
 import type { Factory } from '../simulation/model'
 import { comparisonSummary, estimatedValue, firstRestart } from './comparisonSummary'
 
@@ -28,11 +29,11 @@ function ProductionChart({ plans, factory }: { plans: Compared; factory?: Factor
       <path d={path(plans.optimized)} className="chart-optimized"/>
       <path d={path(plans.traditional)} className="chart-traditional"/>
     </svg>
-    <div className="chart-legend"><span><i className="traditional-key"/> Tradizionale</span><span><i className="optimized-key"/> Restart Twin</span></div>
+    <div className="chart-legend"><span><i className="traditional-key"/> {referencePlanLabel}</span><span><i className="optimized-key"/> Restart Twin</span></div>
   </figure>
 }
 
-export function ComparisonSummary({ plans }: { plans: Compared }) {
+export function ComparisonSummary({ plans, factory }: { plans: Compared; factory?: Factory }) {
   const summary = comparisonSummary(plans.traditional, plans.optimized)
   return <div className="comparison-summary" data-tutorial="summary">
     <div className="summary-panels">
@@ -42,12 +43,13 @@ export function ComparisonSummary({ plans }: { plans: Compared }) {
       ].map(({ title, traditional, proposed, change, trend }) =>
         <section className="summary-panel" key={title}>
           <h3>{title}</h3>
-          <dl><div><dt>Tradizionale</dt><dd>{traditional}</dd></div><div><dt>Restart Twin</dt><dd>{proposed}</dd></div></dl>
+          <dl><div><dt>{referencePlanLabel}</dt><dd>{traditional}</dd></div><div><dt>Restart Twin</dt><dd>{proposed}</dd></div></dl>
           <p className={`summary-change ${trend}`}>{change}</p>
         </section>
       )}
     </div>
     <ul className="summary-secondary">{summary.otherChanges.map(change => <li key={change}>{change}</li>)}</ul>
+    {factory && <FirstRestartDecision reference={plans.traditional} selected={plans.optimized} factory={factory}/>}
   </div>
 }
 
@@ -64,14 +66,14 @@ export function Comparison({ plans, goal, factory, compact = false }: { plans: C
     <article className="panel metric-panel" data-tutorial="metrics">
       <h3><ChartNoAxesCombined size={17}/> Confronto degli esiti</h3>
       <table className="metric-table">
-        <thead><tr><th scope="col">Indicatore</th><th scope="col">Tradizionale</th><th scope="col">Restart Twin</th></tr></thead>
+        <thead><tr><th scope="col">Indicatore</th><th scope="col">{referencePlanLabel}</th><th scope="col">Restart Twin</th></tr></thead>
         <tbody>{metrics.map(metric => <tr key={metric.title}><th scope="row">{metric.title}<small>{metric.detail}</small></th><td>{metric.format(plans.traditional)}</td><td>{metric.format(plans.optimized)}</td></tr>)}</tbody>
       </table>
     </article>
     <article className="panel decision-panel">
       <ProductionChart plans={plans} factory={factory}/>
       <div className="decision" data-tutorial="decision"><h3><GitBranch size={17}/> Perché questo piano?</h3>
-        {explanation ? <><p>{explanation.reason}</p>{!compact && <p>{explanation.financial} {explanation.timing} {explanation.completion}</p>}</> : <p>Questo esempio valuta le sequenze in base alla produzione mancata, pesando le linee secondo le priorità impostate.</p>}
+        {explanation ? <><p>{evaluatedPlanDescription} {explanation.reason}</p>{!compact && <p>{explanation.financial} {explanation.timing} {explanation.completion}</p>}</> : <p>Questo esempio valuta le sequenze in base alla produzione mancata, pesando le linee secondo le priorità impostate.</p>}
         <p>Il valore stimato misura la produzione mancata a un prezzo ipotetico. Profitto, spese di ripristino e danni reali richiedono informazioni aggiuntive.</p>
       </div>
     </article>

@@ -1,7 +1,7 @@
 import { jsPDF } from 'jspdf'
 import regularFont from './fonts/RestartReportSans-Regular.ttf?inline'
 import boldFont from './fonts/RestartReportSans-Bold.ttf?inline'
-import { capacityAt, decimal, euros, goals, minutes, outcome, planRun } from '../simulation/engine'
+import { capacityAt, decimal, euros, evaluatedPlanDescription, goals, minutes, referencePlanLabel, outcome, planRun } from '../simulation/engine'
 import type { Goal } from '../simulation/engine'
 import { kindLabel } from '../simulation/model'
 import type { RunInput } from '../simulation/model'
@@ -82,10 +82,10 @@ export function makeReport(input: RunInput, goal: Goal) {
     for (const [index, plan] of compared.entries()) {
       doc.setFontSize(9)
       doc.setTextColor(...paper)
-      doc.text(index ? 'Restart Twin' : 'Tradizionale', 18, y + 3.5)
+      doc.text(index ? 'Restart Twin' : referencePlanLabel, 18, y + 3.5)
       const [r, g, b] = index ? teal : blue
       doc.setFillColor(r, g, b)
-      if (plan.loss) doc.roundedRect(51, y, 103 * plan.loss / maximum, 4.5, 1, 1, 'F')
+      if (plan.loss) doc.roundedRect(60, y, 103 * plan.loss / maximum, 4.5, 1, 1, 'F')
       doc.text(euros(plan.loss), 192, y + 3.5, { align: 'right' })
       y += 9
     }
@@ -128,17 +128,17 @@ export function makeReport(input: RunInput, goal: Goal) {
       doc.setLineDashPattern([], 0)
     }
     y = base + 13
-    paragraph('Blu tratteggiato: tradizionale. Verde acqua: Restart Twin.')
+    paragraph(`Blu tratteggiato: ${referencePlanLabel}. Verde acqua: Restart Twin.`)
   }
 
   start('Sintesi per la direzione', false)
   paragraph(factory.name, 23, true)
   paragraph(event.name, 12, true)
-  paragraph(`Obiettivo selezionato: ${goals[goal].label}. ${explanation.reason}`)
+  paragraph(`Obiettivo selezionato: ${goals[goal].label}. ${evaluatedPlanDescription} ${explanation.reason}`)
   paragraph(explanation.financial, 11, true)
   paragraph(explanation.timing + ' ' + explanation.completion)
   y += 3
-  row('Indicatore', ['Tradizionale', 'Restart Twin'])
+  row('Indicatore', [referencePlanLabel, 'Restart Twin'])
   row('Prima linea riavviata', compared.map(plan => plan.restart ? minutes(plan.restart) : 'Nessun fermo'))
   row('Ripristino completo', compared.map(plan => minutes(plan.full)))
   row('Produzione nelle prime 12 h', compared.map(plan => `${decimal(plan.output)} ${factory.unit}`))
@@ -164,7 +164,7 @@ export function makeReport(input: RunInput, goal: Goal) {
 
   start('Cronologia e ipotesi')
   for (const [index, plan] of compared.entries()) {
-    paragraph(index ? 'Restart Twin' : 'Metodo tradizionale', 12, true)
+    paragraph(index ? 'Restart Twin' : referencePlanLabel, 12, true)
     for (const step of plan.steps) paragraph(`${minutes(step.start)} - ${minutes(step.end)}   /   Squadra ${step.team}   /   ${step.name}`, 9)
     y += 3
   }

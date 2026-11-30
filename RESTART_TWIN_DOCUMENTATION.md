@@ -58,7 +58,7 @@ Il **data center** raggruppa server, archiviazione e backup nello scenario corri
 1. A fabbrica disponibile, le tre linee producono alla capacità nominale.
 2. La scelta di un evento definisce quali servizi diventano indisponibili al minuto zero.
 3. Il modello evidenzia servizi dipendenti e linee coinvolte. Le linee coinvolte richiedono un intervento di riavvio dopo le proprie dipendenze.
-4. Il motore calcola il piano tradizionale e i tre obiettivi Restart Twin. L’utente seleziona un obiettivo e confronta risultati, grafico di capacità oraria e sequenza.
+4. Il motore calcola il piano «Priorità ai servizi» e i tre obiettivi Restart Twin. L’utente seleziona un obiettivo e confronta risultati, grafico di capacità oraria e sequenza.
 5. Con la timeline si osservano i passaggi da indisponibile a in ripristino e operativo. Con **What If** si ricalcola la simulazione e si torna al minuto zero.
 
 ## 12. Manuale pratico di utilizzo
@@ -124,7 +124,7 @@ Con il piano Restart Twin del caso Data center, A perde `12 × 270 / 60 = 54 t` 
 - **Creazione delle attività.** Si includono i servizi direttamente colpiti dall’evento e le linee il cui elenco di dipendenze contiene almeno uno di tali servizi. Per un servizio non colpito direttamente, lo stato visualizzato può comunque risultare indisponibile per una dipendenza.
 - **Piano tradizionale.** Ordine di baseline da codice, servizi prima e poi linee. Con più squadre e dipendenze diverse, alcuni interventi possono comunque sovrapporsi fra squadre.
 - **Piano Restart Twin.** Ricerca deterministica degli ordini topologici compatibili. Per ogni ordine, il planner fissa l’inizio al primo momento compatibile e, tra le squadre già libere a quell’istante, sceglie quella diventata disponibile più di recente. In parità ulteriore resta la prima per indice. Ciascuna squadra esegue al massimo un intervento alla volta.
-- **Selezione.** Il tradizionale è il candidato iniziale per ogni obiettivo. **Economica** ordina per valore mancato, prima ripartenza e ripristino completo. **Ripartenza rapida** ordina per prima ripartenza, valore mancato e ripristino completo.
+- **Selezione.** Il tradizionale è il candidato iniziale per ogni obiettivo. **Minore perdita di produzione** ordina per valore mancato, prima ripartenza e ripristino completo. **Ripartenza rapida** ordina per prima ripartenza, valore mancato e ripristino completo.
 - **Bilanciata.** Pesa per il 35% il valore mancato diviso per il valore nominale a 12 ore, per il 30% il valore mancato ponderato diviso per tre volte il valore nominale, per il 15% la prima ripartenza e per il 10% il ripristino completo, entrambi divisi per la somma delle durate. Il restante 10% pesa la somma dei minuti di fine intervento (tagliati a 720) moltiplicati per l’importanza dei componenti, normalizzata con l’orizzonte e la somma delle importanze. Questi pesi sono ipotesi di prodotto da validare.
 - **Regressione verificata.** Nel vecchio metodo, con due squadre, rete indisponibile e priorità A/B/C pari a 1/1/3, il criterio ponderato stimava 33.603,33 € di produzione mancata contro 31.620 € del tradizionale. L’obiettivo economico include il tradizionale tra i candidati, quindi può pareggiarlo o migliorarlo sul valore mancato. Gli altri possono preferire una ripresa più rapida o maggiore importanza anche con un valore mancato superiore. La UI rende visibile lo scarto.
 - **Limite algoritmico.** Il risultato è il migliore fra i programmi generati dalla regola di assegnazione. Dipendenze più ricche, squadre specializzate o condizioni di impianto reali richiedono una validazione e un approccio più esteso.
@@ -281,7 +281,7 @@ npm run preview
 
 Abbiamo costruito Restart Twin, un prototipo con un gemello digitale della Cartiera Aurora. Tre linee dipendono da quattro servizi. Una persona può partire dall’Academy per esplorare il modello o entrare nella control room e farsi guidare dal tutorial.
 
-Simuliamo il data center indisponibile. Le linee A e B si fermano, la C continua a produrre. Con una squadra, il piano tradizionale completa prima gli interventi IT. Il piano Restart Twin verifica le dipendenze e valuta se conviene anticipare una linea. Nei nostri dati, la Linea B può ripartire dopo 2 ore e 20, mentre il ripristino completo rimane a 6 ore e 45. La tabella mostra anche tonnellate prodotte, ordini a rischio e valore stimato della produzione mancata.
+Simuliamo il data center indisponibile. Le linee A e B si fermano, la C continua a produrre. Con una squadra, il piano «Priorità ai servizi» completa prima gli interventi IT. Il piano Restart Twin verifica le dipendenze e valuta se conviene anticipare una linea. Nei nostri dati, la Linea B può ripartire dopo 2 ore e 20, mentre il ripristino completo rimane a 6 ore e 45. La tabella mostra anche tonnellate prodotte, ordini a rischio e valore stimato della produzione mancata.
 
 I risultati vengono calcolati nel browser, senza AI, con dati sintetici. Con What If possiamo modificare le ipotesi. Il prossimo passo sarebbe verificare un modello su un reparto reale con il suo personale. Per WeAreProject, l’ipotesi è aggiungere al servizio di continuità un laboratorio d’esercitazione per team IT e produzione. Builder e PDF rendono il modello configurabile e il risultato discutibile in una riunione di verifica.»
 
@@ -326,7 +326,7 @@ Tenere la build e lo ZIP su due supporti. Prima della presentazione, provare avv
 | 10. Cosa succede se la rete manca? | Le tre linee si fermano, i servizi dipendenti risultano irraggiungibili e la rete va ripristinata prima dei riavvii. |
 | 11. Perché la B può ripartire prima del server? | Richiede rete e archiviazione. Dopo il ripristino dell’archiviazione e 25 minuti di riavvio può produrre. |
 | 12. La A ha priorità alta. Perché parte dopo B? | Anticipare la B riduce di più il totale ponderato del fermo rispetto al ritardo aggiuntivo che ne deriva per A, con le ipotesi iniziali. |
-| 13. Cosa definisce il piano tradizionale? | È una baseline che ordina gli interventi IT prima delle linee. Un runbook di un cliente potrebbe usare una baseline diversa. |
+| 13. Cosa definisce il piano «Priorità ai servizi»? | È una baseline che ordina gli interventi IT prima delle linee. Un runbook di un cliente potrebbe usare una baseline diversa. |
 | 14. Usate IA? | Il prototipo produce risultati con una ricerca deterministica e formule. L’IA è una possibile estensione. |
 | 15. È sempre più veloce il vostro piano? | Il suo obiettivo è la perdita ponderata. Tempo completo e prima ripartenza sono indicatori distinti. Nel caso backup i piani coincidono. |
 | 16. Quanto pesa cambiare il prezzo per tonnellata? | La perdita monetaria scala con il prezzo. Nell’implementazione attuale il prezzo è un fattore comune positivo, quindi da solo non cambia l’ordine scelto. |
