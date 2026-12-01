@@ -11,7 +11,7 @@ export default function Credits() {
     <section className="panel work-panel">
       <h2>Materiali e software</h2>
       <ul className="credits-list">
-        <li><strong>Marchio Twin Geometry.</strong> Versione vettoriale ridisegnata dalla tavola di riferimento fornita per Restart Twin.</li>
+        <li><strong>Restart Twin.</strong> Marchio testuale usato nell’interfaccia, nel report e nella favicon.</li>
         <li><strong>Cartiera Aurora.</strong> Illustrazione generata per la demo.</li>
         <li><strong>Inter e Sora.</strong> Caratteri dell’interfaccia, distribuiti con licenza SIL Open Font License 1.1.</li>
         <li><strong>Restart Report Sans.</strong> Carattere del PDF derivato da Liberation Fonts, con licenza SIL Open Font License 1.1. <a className="text-link" href={asset('report-font-license.txt')} download>Scarica l’avviso del font PDF</a></li>

@@ -33,6 +33,7 @@ export function Home() {
           <div className="hero-copy">
             <h1>Simula un guasto<br className="home-desktop-break"/> <em>in fabbrica.</em></h1>
             <p>Confronta due modi di ripartire e scopri quale linea conviene riavviare per prima.</p>
+            <p className="demo-subtitle">Demo Cartiera Aurora</p>
             <div className="hero-actions">
               <a className="button button-primary" href="#/simulatore/tutorial"><CirclePlay size={18}/> Prova la demo guidata</a>
               <a className="text-link" href="#/simulatore">Apri il simulatore</a>
@@ -41,7 +42,7 @@ export function Home() {
           <figure className="hero-visual">
             <div className="hero-grid" aria-hidden="true"/>
             <img className="factory-hero" src={asset('aurora.webp')} alt="Veduta della Cartiera Aurora con tre linee di lavorazione" width="1320" height="880" fetchPriority="high"/>
-            <figcaption>Cartiera Aurora <span>Fabbrica virtuale</span></figcaption>
+            <figcaption>Fabbrica virtuale</figcaption>
           </figure>
         </div>
       </section>

@@ -4,10 +4,10 @@
 .restart-home .hero h1 { font-size: clamp(2.65rem,5vw,5rem); letter-spacing: -.07em; margin: 0 0 18px; }
 .restart-home .hero h1 em { color: #83b3ff; }
 .restart-home .hero-copy p { max-width: 33ch; font-size: clamp(1rem,1.8vw,1.24rem); }
-.restart-home .hero-actions { gap: 12px 18px; align-items: center; margin-top: 24px; }
+.restart-home .hero-copy .demo-subtitle { margin: 22px 0 0; color: #b2c2d8; font-size: .9rem; font-weight: 600; }
+.restart-home .hero-actions { gap: 12px 18px; align-items: center; margin-top: 8px; }
 .restart-home .hero-actions .text-link { padding-block: 10px; }
 .restart-home .hero-visual figcaption { align-items: center; flex-direction: row; gap: 8px; bottom: 10%; right: 6%; font-size: .86rem; padding: 7px 10px; background: #101b2bf4; }
-.restart-home .hero-visual figcaption span { color: #b2c2d8; padding-left: 8px; border-left: 1px solid #3e5471; font-size: .75rem; font-weight: 450; }
 .restart-home .hero-visual { overflow: clip; }
 .restart-home .factory-hero { width: 112%; }
 .home-process { padding-block: clamp(30px,5vw,65px); }

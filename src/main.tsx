@@ -12,26 +12,10 @@ const History = lazy(() => import('./workspace/History'))
 const Presentation = lazy(() => import('./workspace/Presentation'))
 const Credits = lazy(() => import('./components/Credits'))
 
-const titles = {
-  home: 'Restart Twin — Resilienza industriale',
-  simulatore: 'Control room — Restart Twin',
-  academy: 'Academy — Restart Twin',
-  builder: 'Factory Builder — Restart Twin',
-  challenge: 'Challenge Mode — Restart Twin',
-  storico: 'Storico — Restart Twin',
-  presentazione: 'Presentazione — Restart Twin',
-  crediti: 'Crediti e licenze — Restart Twin',
-}
-
-function pageOf(hash: string): keyof typeof titles {
-  const route = hash.split('/')[1]
-  return Object.hasOwn(titles, route) ? route as keyof typeof titles : 'home'
-}
-
 function App() {
   const [hash, setHash] = useState(location.hash)
-  const page = pageOf(hash)
-  const detail = hash.split('/')[2]
+  const [, route, detail] = hash.split('/')
+  const page = ['simulatore', 'academy', 'builder', 'challenge', 'storico', 'presentazione', 'crediti'].includes(route) ? route : 'home'
 
   useEffect(() => {
     const navigate = () => setHash(location.hash)
@@ -40,13 +24,12 @@ function App() {
   }, [])
 
   useEffect(() => {
-    document.title = titles[page]
     if (page === 'home' && hash.length > 1 && !hash.startsWith('#/')) {
       document.getElementById(hash.slice(1))?.scrollIntoView()
-    } else if (page !== 'academy' || !hash.split('/')[2]) {
+    } else if (page !== 'academy' || !detail) {
       window.scrollTo({ top: 0, behavior: 'instant' })
     }
-  }, [page, hash])
+  }, [page, hash, detail])
 
   if (page === 'home') return <Home/>
   return <Suspense fallback={<div className="loading" role="status">Caricamento…</div>}>
