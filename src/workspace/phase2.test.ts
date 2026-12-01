@@ -70,6 +70,8 @@ describe('Fabbrica e Challenge', () => {
     const [first] = factory.assets
     expect(validateFactory(factory)).toBeUndefined()
     expect(validateFactory({ ...factory, teams: 0 })).toMatch(/squadre/)
+    expect(validateFactory({ ...factory, teams: 4 })).toMatch(/squadre/)
+    expect(validateFactory({ ...factory, assets: [{ ...first, duration: 721 }, ...factory.assets.slice(1)] })).toMatch(/durate intere/)
     expect(validateFactory({ ...factory, assets: [{ ...first, dependencies: ['assembly'] }, ...factory.assets.slice(1)] })).toMatch(/ciclo/)
     expect(validateFactory({ ...factory, assets: [{ ...first, dependencies: ['inesistente'] }, ...factory.assets.slice(1)] })).toMatch(/dipendenze/)
     expect(validateRun({ factory, event: { name: 'Evento', description: '', failed: [] }, durationPercent: 100 })).toMatch(/Scegli almeno/)
@@ -117,6 +119,7 @@ describe('Storico e report', () => {
     expect(readFactories(storage)).toEqual({ items: [], invalid: true })
     storage.setItem(runsKey, JSON.stringify([
       record,
+      { ...record, goal: 'quick' },
       { ...record, id: 'a/b' },
       { ...record, goal: 'constructor' },
       { ...record, input: { ...input, event: { ...input.event, name: null } } },

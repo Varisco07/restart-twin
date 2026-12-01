@@ -14,11 +14,16 @@ const runsKey = 'restart-twin.runs.v1'
 
 export const invalidStorageMessage = 'Alcuni dati locali non sono leggibili. Le configurazioni valide restano disponibili.'
 
-function read<T>(key: string, isValid: (item: unknown) => item is T, storage?: Storage) {
+function read<T extends { id: string }>(key: string, isValid: (item: unknown) => item is T, storage?: Storage) {
   try {
     const values: unknown = JSON.parse((storage ?? localStorage).getItem(key) ?? '[]')
     if (!Array.isArray(values)) return { items: [], invalid: true }
-    const items = values.filter(isValid)
+    const seen = new Set<string>()
+    const items = values.filter((item): item is T => {
+      if (!isValid(item) || seen.has(item.id)) return false
+      seen.add(item.id)
+      return true
+    })
     return { items, invalid: items.length !== values.length }
   } catch {
     return { items: [], invalid: true }

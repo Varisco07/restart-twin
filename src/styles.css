@@ -126,6 +126,9 @@ h1, h2, h3 { font-family: var(--display); margin: 0; font-weight: 620; letter-sp
 .site-footer { border-top: 1px solid var(--site-border); background: #111722; }
 .site-footer > div { min-height: 76px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .site-footer > div > span { color: var(--muted); font-size: .83rem; }
+.site-footer > .credits-footer { flex-wrap: wrap; padding-block: 12px; }
+.credits-footer > div { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.25rem; }
+.credits-list { display: grid; gap: .75rem; padding-inline-start: 1.25rem; }
 .loading { padding: 40px; }
 .page-enter { animation: page-enter .3s ease-out; }
 @keyframes page-enter { from { opacity: .5; } to { opacity: 1; } }

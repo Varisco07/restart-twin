@@ -1,4 +1,5 @@
 import { Brand } from '../components/Brand'
+import { SiteFooter } from '../components/SiteFooter'
 import type { ReactNode } from 'react'
 import '../components/simulator.css'
 import './workspace.css'
@@ -19,6 +20,6 @@ export function Workspace({ title, subtitle, children }: { title: string; subtit
       <header className="workspace-title"><h1>{title}</h1><p>{subtitle}</p></header>
       {children}
     </main>
-    <footer className="site-footer"><div className="site-width"><Brand/><span>Prototipo dimostrativo · Dati sintetici</span></div></footer>
+    <SiteFooter/>
   </div>
 }

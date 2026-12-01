@@ -1,6 +1,7 @@
 import { BookOpen, Check, CirclePlay, GraduationCap, Map } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { asset, Brand } from '../components/Brand'
+import { SiteFooter } from '../components/SiteFooter'
 import { academyProgress, academyProgressKey, modules } from './modules'
 import type { ModuleId } from './modules'
 import { readProgress, saveProgress } from './progress'
@@ -65,6 +66,6 @@ export default function Academy({ moduleId }: { moduleId: string }) {
         </article>
       </div>
     </main>
-    <footer className="site-footer"><div className="site-width"><Brand/><span>Prototipo dimostrativo · Innovation Week</span></div></footer>
+    <SiteFooter/>
   </div>
 }

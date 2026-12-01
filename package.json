@@ -4,7 +4,9 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "predev": "node scripts/third-party-notices.mjs",
     "dev": "vite --host 0.0.0.0",
+    "prebuild": "node scripts/third-party-notices.mjs",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview --host 127.0.0.1",
     "lint": "eslint .",

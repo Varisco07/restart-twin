@@ -10,6 +10,7 @@ const Builder = lazy(() => import('./workspace/Builder'))
 const Challenge = lazy(() => import('./workspace/Challenge'))
 const History = lazy(() => import('./workspace/History'))
 const Presentation = lazy(() => import('./workspace/Presentation'))
+const Credits = lazy(() => import('./components/Credits'))
 
 const titles = {
   home: 'Restart Twin — Resilienza industriale',
@@ -19,6 +20,7 @@ const titles = {
   challenge: 'Challenge Mode — Restart Twin',
   storico: 'Storico — Restart Twin',
   presentazione: 'Presentazione — Restart Twin',
+  crediti: 'Crediti e licenze — Restart Twin',
 }
 
 function pageOf(hash: string): keyof typeof titles {
@@ -54,6 +56,7 @@ function App() {
     {page === 'challenge' && <Challenge/>}
     {page === 'storico' && <History runId={detail}/>}
     {page === 'presentazione' && <Presentation slide={detail}/>}
+    {page === 'crediti' && <Credits/>}
   </Suspense>
 }
 

@@ -15,6 +15,7 @@ const contentSecurityPolicy = [
 
 export default defineConfig({
   base: './',
+  envPrefix: [],
   plugins: [
     react(),
     {

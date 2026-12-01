@@ -1,6 +1,7 @@
 import { Activity, BookOpen, CirclePlay, GitBranch, Menu, Workflow } from 'lucide-react'
 import { useState } from 'react'
 import { asset, Brand } from './Brand'
+import { SiteFooter } from './SiteFooter'
 import './home.css'
 
 const process = [
@@ -58,6 +59,6 @@ export function Home() {
         <h2>Il progetto per l’Innovation Week</h2><p>Il team Restart Twin ha sviluppato il progetto per presentarlo a WeAreProject. La demo si svolge nella Cartiera Aurora e usa dati di esempio.</p>
       </section>
     </main>
-    <footer className="site-footer"><div className="site-width"><Brand/><a className="text-link" href="#/presentazione">Presentazione Innovation Week</a></div></footer>
+    <SiteFooter><a className="text-link" href="#/presentazione">Presentazione Innovation Week</a></SiteFooter>
   </div>
 }

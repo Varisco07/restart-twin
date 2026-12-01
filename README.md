@@ -102,6 +102,10 @@ La demo è un sito statico. Per la versione online pubblica su Pages il contenut
 
 La build include una Content Security Policy nell’HTML e una policy `no-referrer`. Pages non offre header HTTP personalizzati per questa modalità di deploy, quindi la CSP nell’HTML non impone `frame-ancestors`. Il sito carica immagini, font e moduli dallo stesso sito. Il PDF è generato sul dispositivo. Storico, configurazioni e progressi sono salvati in `localStorage`, nel browser e per l’origine corrente. La demo non invia questi dati in rete e non integra analytics, account o database. Usa dati fittizi anche nel Builder.
 
+Prima di pubblicare il rilascio con i crediti, inserisci il titolare approvato dal team in `src/components/SiteFooter.tsx` e conferma che la tavola di riferimento del marchio possa essere riutilizzata pubblicamente. Se manca questo permesso, sostituisci i vettoriali con un marchio autorizzato. Il render della Cartiera Aurora deriva dall’illustrazione generata per la demo. La repo non contiene una licenza di distribuzione del codice. La scelta spetta al titolare.
+
+Il link **Crediti e licenze** apre `/#/crediti`. I comandi `npm run dev` e `npm run build` generano gli avvisi di terze parti dai pacchetti installati da lockfile. L’avviso per il carattere del PDF è conservato separatamente in `public/assets/report-font-license.txt`.
+
 ## Presentazione Innovation Week
 
 Apri **Presentazione Innovation Week** in fondo alla homepage oppure visita `/#/presentazione` dalla demo locale. Il percorso dura circa 3–5 minuti. Il terzo passaggio richiede il clic su **Simula interruzione**. **Ripristina demo** riporta il percorso al primo passaggio.
