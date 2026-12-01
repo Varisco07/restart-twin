@@ -3,7 +3,7 @@ import { defaults } from '../simulation/data'
 import { assetStatus, evaluateSelection, outcome, planRun, readyTasks } from '../simulation/engine'
 import { demoInput, validateFactory, validateRun } from '../simulation/model'
 import { makeReport } from './report'
-import { getFactories, getRuns, removeRun, saveDemoResult, saveFactory, saveRun } from './storage'
+import { getFactories, getRuns, readFactories, readRuns, removeRun, saveDemoResult, saveFactory, saveRun } from './storage'
 import { factoryFrom, newAsset, templates } from './templates'
 
 function storageFixture(): Storage {
@@ -105,6 +105,35 @@ describe('Storico e report', () => {
     expect(pdf.getNumberOfPages()).toBeGreaterThanOrEqual(3)
     expect(pdf.output().startsWith('%PDF-')).toBe(true)
     expect(pdf.output('arraybuffer').byteLength).toBeGreaterThan(3100)
+  })
+
+  it('segnala dati locali corrotti e conserva i record validi', () => {
+    const storage = storageFixture()
+    const input = demoInput('datacenter')
+    const record = saveRun(input, 'economic', undefined, storage)!
+    const factoriesKey = 'restart-twin.factories.v1'
+    const runsKey = 'restart-twin.runs.v1'
+    storage.setItem(factoriesKey, '{')
+    expect(readFactories(storage)).toEqual({ items: [], invalid: true })
+    storage.setItem(runsKey, JSON.stringify([
+      record,
+      { ...record, id: 'a/b' },
+      { ...record, goal: 'constructor' },
+      { ...record, input: { ...input, event: { ...input.event, name: null } } },
+      { ...record, input: { ...input, factory: { ...input.factory, assets: [null] } } },
+    ]))
+    expect(readRuns(storage)).toEqual({ items: [record], invalid: true })
+  })
+
+  it('valida i testi prima di salvare o esportare e accetta caratteri letterali', () => {
+    const input = demoInput('datacenter')
+    const literal = { ...input, factory: { ...input.factory, name: 'Cartiera <Aurora> & Co.' } }
+    expect(validateRun(literal)).toBeUndefined()
+    expect(makeReport(literal, 'economic').output()).toMatch(/^%PDF-/)
+    const invalid = { ...input, event: { ...input.event, description: 'x'.repeat(601) } }
+    expect(validateRun(invalid)).toMatch(/descrizione/)
+    expect(saveRun(invalid, 'economic', undefined, storageFixture())).toBeUndefined()
+    expect(() => makeReport(invalid, 'economic')).toThrow(/descrizione/)
   })
 })
 

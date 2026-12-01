@@ -8,8 +8,6 @@ const process = [
   { icon: GitBranch, title: 'Guarda cosa si ferma', text: 'La mappa mostra quali linee si fermano e quali continuano a produrre.' },
   { icon: Workflow, title: 'Confronta le ripartenze', text: 'Scopri quando torna a produrre la prima linea e quanto vale la produzione mancata.' },
 ]
-const team = ['Nicolò Varisco', 'Alessandro Seghezzi', 'Gabriele Cattaneo', 'Mattia Riva']
-
 export function Home() {
   const [menu, setMenu] = useState(false)
   return <div className="site restart-home page-enter">
@@ -57,8 +55,7 @@ export function Home() {
         </div>
       </section>
       <section id="team" className="site-width section team-section">
-        <h2>Il progetto per l’Innovation Week</h2><p>Abbiamo sviluppato Restart Twin per presentarlo a WeAreProject. La demo si svolge nella Cartiera Aurora e usa dati di esempio.</p>
-        <ul className="team-list">{team.map(name => <li key={name}>{name}</li>)}</ul>
+        <h2>Il progetto per l’Innovation Week</h2><p>Il team Restart Twin ha sviluppato il progetto per presentarlo a WeAreProject. La demo si svolge nella Cartiera Aurora e usa dati di esempio.</p>
       </section>
     </main>
     <footer className="site-footer"><div className="site-width"><Brand/><a className="text-link" href="#/presentazione">Presentazione Innovation Week</a></div></footer>

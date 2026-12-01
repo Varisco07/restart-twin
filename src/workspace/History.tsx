@@ -2,11 +2,11 @@ import { useMemo, useState } from 'react'
 import { Copy, Trash2 } from 'lucide-react'
 import { decimal, euros, goals, minutes, planRun } from '../simulation/engine'
 import { ReportButton, RunResult } from './RunResult'
-import { getRuns, removeRun } from './storage'
+import { invalidStorageMessage, readRuns, removeRun } from './storage'
 import { Workspace } from './Workspace'
 
 export default function History({ runId }: { runId?: string }) {
-  const [items, setItems] = useState(() => getRuns())
+  const [{ items, invalid }, setHistory] = useState(() => readRuns())
   const [selected, setSelected] = useState<string[]>([])
   const [pending, setPending] = useState<string>()
   const [notice, setNotice] = useState('')
@@ -18,12 +18,13 @@ export default function History({ runId }: { runId?: string }) {
   }
   function remove(id: string) {
     if (!removeRun(id)) return setNotice('Il browser non ha consentito l’eliminazione.')
-    setItems(getRuns())
+    setHistory(readRuns())
     setSelected(selected.filter(value => value !== id))
     setPending(undefined)
     setNotice('Simulazione rimossa dallo storico.')
   }
   return <Workspace title={active?.input.factory.name ?? 'Storico delle simulazioni'} subtitle="I casi sono salvati solo in questo browser. Puoi riaprirli, confrontarli o scaricare il PDF.">
+    {invalid && <p className="work-note" role="status">{invalidStorageMessage}</p>}
     {active ? <><div className="work-actions"><a className="button button-outline" href="#/storico">Torna allo storico</a><a className="button button-outline" href={`#/builder/${active.id}`}><Copy size={16}/> Modifica la configurazione</a></div><RunResult key={active.id} input={active.input} initialGoal={active.goal} runId={active.id}/></> :
       <>
         {notice && <p role="status">{notice}</p>}

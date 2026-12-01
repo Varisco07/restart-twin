@@ -4,14 +4,15 @@ import { validateFactory, validateRun } from '../simulation/model'
 import type { RunInput } from '../simulation/model'
 import { AssetEditor } from './AssetEditor'
 import { RunResult } from './RunResult'
-import { getFactories, getRuns, recordId, saveFactory, saveRun } from './storage'
+import { invalidStorageMessage, readFactories, readRuns, recordId, saveFactory, saveRun } from './storage'
 import { factoryFrom, templates } from './templates'
 import { Workspace } from './Workspace'
 
 export default function Builder({ from }: { from?: string }) {
-  const previous = useRef(getRuns().find(item => item.id === from))
+  const [source] = useState(() => from ? readRuns() : undefined)
+  const previous = useRef(source?.items.find(item => item.id === from))
   const [factory, setFactory] = useState(() => previous.current ? { ...previous.current.input.factory, id: recordId() } : factoryFrom())
-  const [saved, setSaved] = useState(() => getFactories())
+  const [{ items: saved, invalid }, setSaved] = useState(() => readFactories())
   const [step, setStep] = useState(0)
   const [active, setActive] = useState('')
   const [failed, setFailed] = useState<readonly string[]>(previous.current?.input.event.failed ?? [])
@@ -29,7 +30,7 @@ export default function Builder({ from }: { from?: string }) {
   function save() {
     if (problem) return setNotice(problem)
     const success = saveFactory(factory)
-    if (success) setSaved(getFactories())
+    if (success) setSaved(readFactories())
     setNotice(success ? 'Configurazione salvata in questo browser.' : 'Salvataggio locale non disponibile.')
   }
   function launch() {
@@ -44,6 +45,7 @@ export default function Builder({ from }: { from?: string }) {
   }
   const headings = ['Scegli un punto di partenza', 'Componi la tua azienda', 'Scegli cosa si ferma', 'Leggi i risultati']
   return <Workspace title="Factory Builder" subtitle="Crea un’azienda virtuale in tre passaggi. I dati restano in questo browser.">
+    {(invalid || source?.invalid) && <p className="work-note" role="status">{invalidStorageMessage}</p>}
     <ol className="workspace-steps">{['Azienda', 'Componenti', 'Interruzione', 'Risultati'].map((label, index) => <li key={label} aria-current={index === step ? 'step' : undefined}><span>{index < step ? <Check size={15}/> : index + 1}</span>{label}</li>)}</ol>
     <div className="panel work-panel builder-flow">
       <h2 tabIndex={-1} ref={ref}>{headings[step]}</h2>

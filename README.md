@@ -91,6 +91,17 @@ Apri l’indirizzo locale indicato da Vite. La cartella `dist/` può anche esser
 4. Confronta gli obiettivi **Minore perdita di produzione**, **Ripartenza rapida** e **Bilanciata** con il piano «Priorità ai servizi». **Scarica report PDF** elabora il file sul dispositivo.
 5. **Storico** conserva i casi nel browser, permette di confrontarne due, ricalcolarli, modificare una copia o cancellarli. Usa **Salva nello storico** per memorizzare un obiettivo o parametri modificati dopo la prima simulazione.
 
+## Pubblicazione su GitHub Pages
+
+La demo è un sito statico. Per la versione online pubblica su Pages il contenuto di `dist/` nel branch `gh-pages`, dalla cartella radice di quel branch. Mantieni `main` come sorgente e aggiungi un file vuoto `.nojekyll` alla pubblicazione. Il branch di deploy contiene la build e indica nel messaggio del commit lo SHA di origine.
+
+1. Da un checkout pulito, usa `npm ci`, `npm run lint`, `npm test` e `npm run build`.
+2. Controlla che l’artefatto contenga solo `index.html` e `assets/`. Variabili `VITE_*` ed eventuali dati inclusi nel frontend sono pubblici. La demo usa dati sintetici e richiede zero segreti.
+3. Pubblica solo un commit verificato da un account già autorizzato al push. In **Settings → Pages**, seleziona `gh-pages` e `/(root)` e attiva **Enforce HTTPS**.
+4. Prova demo, storico, Builder e PDF dal link HTTPS. Per tornare a un rilascio precedente, individua il relativo commit su `gh-pages` e ripubblica esattamente il suo albero come nuovo commit, mantenendo la cronologia. Per annullare una singola pubblicazione quando il contenuto precedente esiste, puoi fare `git revert <commit-di-deploy>` su `gh-pages` e poi push. Alla prima pubblicazione puoi disattivare Pages finché non hai un altro rilascio verificato.
+
+La build include una Content Security Policy nell’HTML e una policy `no-referrer`. Pages non offre header HTTP personalizzati per questa modalità di deploy, quindi la CSP nell’HTML non impone `frame-ancestors`. Il sito carica immagini, font e moduli dallo stesso sito. Il PDF è generato sul dispositivo. Storico, configurazioni e progressi sono salvati in `localStorage`, nel browser e per l’origine corrente. La demo non invia questi dati in rete e non integra analytics, account o database. Usa dati fittizi anche nel Builder.
+
 ## Presentazione Innovation Week
 
 Apri **Presentazione Innovation Week** in fondo alla homepage oppure visita `/#/presentazione` dalla demo locale. Il percorso dura circa 3–5 minuti. Il terzo passaggio richiede il clic su **Simula interruzione**. **Ripristina demo** riporta il percorso al primo passaggio.

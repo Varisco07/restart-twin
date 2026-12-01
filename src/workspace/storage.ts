@@ -1,5 +1,6 @@
 import type { Goal } from '../simulation/engine'
-import { validateFactory, validateRun } from '../simulation/model'
+import { goals } from '../simulation/engine'
+import { isRecord, isRecordId, validateFactory, validateRun } from '../simulation/model'
 import type { Factory, RunInput } from '../simulation/model'
 
 export type SavedRun = { id: string; savedAt: string; input: RunInput; goal: Goal }
@@ -11,22 +12,29 @@ export function recordId() {
 const factoryKey = 'restart-twin.factories.v1'
 const runsKey = 'restart-twin.runs.v1'
 
-function read<T>(key: string, isValid: (item: T) => boolean, storage?: Storage) {
+export const invalidStorageMessage = 'Alcuni dati locali non sono leggibili. Le configurazioni valide restano disponibili.'
+
+function read<T>(key: string, isValid: (item: unknown) => item is T, storage?: Storage) {
   try {
     const values: unknown = JSON.parse((storage ?? localStorage).getItem(key) ?? '[]')
-    if (!Array.isArray(values)) return []
-    return values.filter(item => {
-      try { return isValid(item) }
-      catch { return false }
-    }) as T[]
+    if (!Array.isArray(values)) return { items: [], invalid: true }
+    const items = values.filter(isValid)
+    return { items, invalid: items.length !== values.length }
   } catch {
-    return []
+    return { items: [], invalid: true }
   }
 }
 
-export const getFactories = (storage?: Storage) => read<Factory>(factoryKey, item => typeof item.id === 'string' && !validateFactory(item), storage)
-export const getRuns = (storage?: Storage) => read<SavedRun>(runsKey, item => typeof item.id === 'string' && !Number.isNaN(Date.parse(item.savedAt)) &&
-  ['economic', 'quick', 'balanced'].includes(item.goal) && !validateRun(item.input), storage)
+function isGoal(value: unknown): value is Goal {
+  return typeof value === 'string' && Object.hasOwn(goals, value)
+}
+
+export const readFactories = (storage?: Storage) => read(factoryKey, (item): item is Factory => !validateFactory(item), storage)
+export const readRuns = (storage?: Storage) => read(runsKey, (item): item is SavedRun =>
+  isRecord(item) && isRecordId(item.id) && typeof item.savedAt === 'string' && item.savedAt.length <= 40 &&
+  Number.isFinite(Date.parse(item.savedAt)) && isGoal(item.goal) && !validateRun(item.input), storage)
+export const getFactories = (storage?: Storage) => readFactories(storage).items
+export const getRuns = (storage?: Storage) => readRuns(storage).items
 
 function write(key: string, value: unknown, storage?: Storage) {
   try {
@@ -43,13 +51,13 @@ export function saveFactory(factory: Factory, storage?: Storage) {
 }
 
 export function saveRun(input: RunInput, goal: Goal, id?: string, storage?: Storage): SavedRun | undefined {
-  if (validateRun(input)) return undefined
+  if ((id !== undefined && !isRecordId(id)) || !isGoal(goal) || validateRun(input)) return undefined
   const item = { id: id ?? recordId(), input, goal, savedAt: new Date().toISOString() }
   return write(runsKey, [item, ...getRuns(storage).filter(run => run.id !== item.id)], storage) ? item : undefined
 }
 
 export function saveDemoResult(input: RunInput, goal: Goal, storage?: Storage): 'saved' | 'existing' | 'failed' {
-  if (input.factory.id !== 'aurora' || !input.demoScenario || validateRun(input)) return 'failed'
+  if (!isGoal(goal) || validateRun(input) || input.factory.id !== 'aurora' || !input.demoScenario) return 'failed'
   const runs = getRuns(storage)
   const exists = runs.some(run => run.input.factory.id === 'aurora' &&
     run.input.demoScenario === input.demoScenario && run.goal === goal &&

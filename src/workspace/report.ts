@@ -3,7 +3,7 @@ import regularFont from './fonts/RestartReportSans-Regular.ttf?inline'
 import boldFont from './fonts/RestartReportSans-Bold.ttf?inline'
 import { capacityAt, decimal, euros, evaluatedPlanDescription, goals, minutes, referencePlanLabel, outcome, planRun } from '../simulation/engine'
 import type { Goal } from '../simulation/engine'
-import { kindLabel } from '../simulation/model'
+import { kindLabel, validateRun } from '../simulation/model'
 import type { RunInput } from '../simulation/model'
 import { horizon } from '../simulation/data'
 
@@ -15,6 +15,8 @@ const maxWidth = 174
 const unitValue = new Intl.NumberFormat('it-IT', { style: 'currency', currency: 'EUR', maximumFractionDigits: 2 })
 
 export function makeReport(input: RunInput, goal: Goal) {
+  const problem = validateRun(input)
+  if (problem || !Object.hasOwn(goals, goal)) throw new Error(problem ?? 'Obiettivo del report non valido.')
   const doc = new jsPDF({ unit: 'mm', format: 'a4', compress: true })
   doc.addFileToVFS('regular.ttf', regularFont.split(',')[1])
   doc.addFileToVFS('bold.ttf', boldFont.split(',')[1])
