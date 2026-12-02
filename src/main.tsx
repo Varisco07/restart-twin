@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import './styles.css'
 import './themes.css'
 import { Home } from './components/Home'
+import { syncStoredTheme } from './components/ThemeToggle'
 
 import Simulator from './components/Simulator'
 import Academy from './learning/Academy'
@@ -21,7 +22,11 @@ function App() {
   useEffect(() => {
     const navigate = () => setHash(location.hash)
     window.addEventListener('hashchange', navigate)
-    return () => window.removeEventListener('hashchange', navigate)
+    window.addEventListener('storage', syncStoredTheme)
+    return () => {
+      window.removeEventListener('hashchange', navigate)
+      window.removeEventListener('storage', syncStoredTheme)
+    }
   }, [])
 
   useEffect(() => {

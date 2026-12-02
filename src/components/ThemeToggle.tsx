@@ -19,6 +19,12 @@ function applyTheme(theme: Theme) {
   })
 }
 
+export function syncStoredTheme(event: StorageEvent) {
+  if (event.key !== themeKey || event.storageArea !== window.localStorage) return
+  const theme = event.newValue
+  if (theme === 'light' || theme === 'dark') applyTheme(theme)
+}
+
 export function ThemeToggle({ language = 'it' }: { language?: Language }) {
   const light = useLightTheme()
   const label = language === 'en' ? 'Toggle light or dark theme' : 'Alterna tema chiaro e scuro'

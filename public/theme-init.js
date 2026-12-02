@@ -1,10 +1,16 @@
-/* global document, localStorage */
-// Restore the saved theme before the page styles render.
+/* global document, localStorage, matchMedia */
+// Set the theme before the page styles render.
+let savedTheme
 try {
-  if (localStorage.getItem('restart-twin.theme') === 'light') {
-    document.documentElement.dataset.theme = 'light'
-    document.querySelector('meta[name="theme-color"]').content = '#f3f6fb'
-  }
+  savedTheme = localStorage.getItem('restart-twin.theme')
 } catch {
-  // The default theme is declared in the document.
+  // The system preference can still be used with storage disabled.
+}
+
+const lightTheme = savedTheme === 'light' ||
+  (savedTheme !== 'dark' && matchMedia('(prefers-color-scheme: light)').matches)
+
+if (lightTheme) {
+  document.documentElement.dataset.theme = 'light'
+  document.querySelector('meta[name="theme-color"]').content = '#f3f6fb'
 }
