@@ -1,7 +1,8 @@
+import { AuroraImage } from '../components/AuroraImage'
 import { ThemeToggle } from '../components/ThemeToggle'
 import { BookOpen, Check, CirclePlay, GraduationCap, Map } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
-import { asset, Brand } from '../components/Brand'
+import { Brand } from '../components/Brand'
 import { SiteFooter } from '../components/SiteFooter'
 import { academyProgress, academyProgressKey, modules } from './modules'
 import type { ModuleId } from './modules'
@@ -48,7 +49,7 @@ export default function Academy({ moduleId }: { moduleId: string }) {
             <p>Esplora il gemello digitale della Cartiera Aurora e scopri come le scelte di ripristino cambiano la produzione.</p>
             <div className="academy-actions"><a className="button button-primary" href={`#/academy/${(modules.find(item => !completed.includes(item.id)) ?? modules[0]).id}`}><BookOpen size={17}/> {completed.length && completed.length < modules.length ? 'Riprendi il percorso' : 'Esplora i moduli'}</a><a className="text-link" href="#/academy/cartiera-aurora"><Map size={16}/> Esplora Cartiera Aurora</a></div>
           </div>
-          <figure className="academy-hero-figure"><img src={asset('aurora.webp')} alt="Illustrazione della Cartiera Aurora" width="1320" height="880"/><figcaption><span className="signal-dot"/> Cartiera Aurora · Ambiente sintetico</figcaption></figure>
+          <figure className="academy-hero-figure"><AuroraImage alt="Illustrazione della Cartiera Aurora"/><figcaption><span className="signal-dot"/> Cartiera Aurora · Ambiente sintetico</figcaption></figure>
         </div>
       </section>
       <div className="site-width academy-layout">

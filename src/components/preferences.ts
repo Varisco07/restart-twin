@@ -16,3 +16,5 @@ export function readPreference<T extends string>(storage: Pick<Storage, 'getItem
 export function storePreference(key: string, value: string) {
   try { window.localStorage.setItem(key, value) } catch { /* The current session still keeps the choice. */ }
 }
+
+export const themeChangeEvent = 'restart-twin:theme-change'

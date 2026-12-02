@@ -25,7 +25,13 @@
 .restart-home .team-section { padding-block: clamp(32px, 5vw, 62px); }
 .restart-home .team-list { margin-top: 18px; }
 .restart-home .nav-actions { gap: .4rem; }
-.home-language { width: auto; min-height: 40px; padding-inline: .5rem; }
+.home-language { display: flex; padding: 3px; border: 1px solid #344056; border-radius: 9px; gap: 2px; background: #182231; }
+.home-language button { min-width: 34px; min-height: 32px; border: 0; border-radius: 5px; background: transparent; color: var(--muted); font-size: .75rem; font-weight: 720; }
+.home-language button[aria-pressed="true"] { background: #294371; color: #eef5ff; }
+.home-language button:not([aria-pressed="true"]):hover { color: var(--ink); }
+[data-theme="light"] .home-language { background: #e7eef9; border-color: #b8c8db; }
+[data-theme="light"] .home-language button[aria-pressed="true"] { background: #fff; color: #174983; box-shadow: 0 1px 4px #26426823; }
+[data-theme="light"] .restart-home .hero-visual figcaption { background: #f7faff; color: #274566; border-color: #b8c8db; }
 .restart-home .hero-copy .home-language-note { font-size: .85rem; margin-top: .55rem; }
 @media (max-width: 760px) {
   .restart-home .hero-inner { grid-template-columns: minmax(0,1fr); min-height: auto; }

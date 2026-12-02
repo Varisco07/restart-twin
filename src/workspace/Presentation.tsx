@@ -1,7 +1,7 @@
+import { AuroraImage } from '../components/AuroraImage'
 import { useMemo, useState } from 'react'
 import { BookOpen, Boxes, CirclePlay, RotateCcw } from 'lucide-react'
 import { ComparisonSummary } from '../components/Comparison'
-import { asset } from '../components/Brand'
 import { FactoryMap } from '../components/FactoryMap'
 import { euros, goals, minutes, planRun, rateAt } from '../simulation/engine'
 import type { ComponentId } from '../simulation/data'
@@ -30,7 +30,7 @@ export default function Presentation({ slide }: { slide?: string }) {
     <ol className="workspace-steps presentation-steps">{agenda.map((label, index) => <li key={label} aria-current={index === stage ? 'step' : undefined}><span>{index + 1}</span>{label}</li>)}</ol>
     <section className={`panel work-panel presentation-card${stage === 3 ? ' presentation-comparison' : ''}`}>
       <div className="work-row"><h2>{agenda[stage]}</h2><button className="button button-outline" onClick={restart}><RotateCcw size={16}/> Ripristina demo</button></div>
-      {stage === 0 && <div className="presentation-cover"><div><h3>Quando si ferma una linea, cosa fai ripartire per prima?</h3><p>Una fabbrica ferma produce meno. Restart Twin confronta due ordini di intervento per capire quando può tornare a produrre e quanto cambia il valore stimato della produzione mancata.</p></div><img src={asset('aurora.webp')} alt="Render della Cartiera Aurora" width="1320" height="880"/></div>}
+      {stage === 0 && <div className="presentation-cover"><div><h3>Quando si ferma una linea, cosa fai ripartire per prima?</h3><p>Una fabbrica ferma produce meno. Restart Twin confronta due ordini di intervento per capire quando può tornare a produrre e quanto cambia il valore stimato della produzione mancata.</p></div><AuroraImage alt="Render della Cartiera Aurora"/></div>}
       {(stage === 1 || stage === 2) && <><p>{stage === 1 ? 'Cartiera Aurora è un’azienda fittizia con tre linee e quattro servizi. La capacità normale è di 25 tonnellate ogni ora.' : input.event.description}</p>
         {stage === 2 && <div className="work-actions"><button className="button button-primary" onClick={() => setApplied(true)}><CirclePlay size={17}/> Simula interruzione</button>{applied && <p role="status">A e B ferme. La Linea C continua a produrre {rateAt(plan, 0)} t/h.</p>}</div>}
         <div className="map-stage presentation-map"><FactoryMap plan={stage === 2 && applied ? plan : undefined} minute={0} selected={selected} onSelect={setSelected} connections/></div></>}

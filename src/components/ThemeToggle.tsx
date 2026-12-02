@@ -1,9 +1,10 @@
 import { Moon, Sun } from 'lucide-react'
-import { readPreference, storePreference, themeKey } from './preferences'
+import { readPreference, storePreference, themeChangeEvent, themeKey } from './preferences'
 import type { Language, Theme } from './preferences'
 
 export function applyTheme(theme: Theme) {
   document.documentElement.dataset.theme = theme
+  window.dispatchEvent(new Event(themeChangeEvent))
 }
 
 export function initTheme() {

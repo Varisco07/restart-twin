@@ -1,6 +1,6 @@
+import { AuroraImage } from '../components/AuroraImage'
 import { Activity, Box, Cpu, Factory, Layers3, Network, Play, RotateCcw, Workflow } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
-import { asset } from '../components/Brand'
 import { Comparison } from '../components/Comparison'
 import { FactoryMap, statusLabel } from '../components/FactoryMap'
 import { GoalPicker } from '../workspace/RunResult'
@@ -44,7 +44,7 @@ export function DigitalTwin() {
           const Icon = dependencyIcons[id]
           return <span key={id}><Icon size={21}/>{services.find(service => service.id === id)?.name}</span>
         })}<span><Factory size={21}/>{lines[0].name}</span></div>
-        : <img src={asset('aurora.webp')} alt="Render illustrativo della fabbrica immaginaria e delle linee produttive" width="1320" height="880" />}</div>
+        : <AuroraImage alt="Render illustrativo della fabbrica immaginaria e delle linee produttive"/>}</div>
       <figcaption><strong>{digital ? 'Il modello esplicita le dipendenze' : 'In fabbrica si lavora la materia'}</strong><p>{digital ? 'Per produrre, la Linea A richiede rete, archiviazione e server. Il modello registra questi collegamenti e permette di sperimentare cosa succede se un servizio manca.' : 'Le macchine trasformano materia prima in bobine. Sistemi informatici e operatori coordinano ordini, ricette e lavorazioni.'}</p></figcaption>
     </figure>
     <p>In ambito industriale un gemello digitale aiuta a studiare il comportamento di un impianto e può essere aggiornato con misure reali. Restart Twin usa lo stesso principio per rappresentare le dipendenze. Nella demo, capacità, tempi e stati sono sintetici e vengono elaborati nel browser.</p>

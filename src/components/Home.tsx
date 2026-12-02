@@ -1,6 +1,7 @@
+import { AuroraImage } from './AuroraImage'
 import { Activity, BookOpen, CirclePlay, GitBranch, Menu, Workflow } from 'lucide-react'
 import { useState } from 'react'
-import { asset, Brand } from './Brand'
+import { Brand } from './Brand'
 import { SiteFooter } from './SiteFooter'
 import './home.css'
 import { ThemeToggle } from './ThemeToggle'
@@ -32,11 +33,12 @@ export function Home() {
         </nav>
         <div className="nav-actions preferences">
           <ThemeToggle language={language}/>
-          <select aria-label={language === 'en' ? 'Home language' : 'Lingua della home'} className="home-language" value={language} onChange={event => {
-            const next = event.target.value === 'en' ? 'en' : 'it'
-            setLanguage(next)
-            storePreference(languageKey, next)
-          }}><option value="it" lang="it">IT</option><option value="en" lang="en">EN</option></select>
+          <div className="home-language" role="group" aria-label={language === 'en' ? 'Home language' : 'Lingua della home'}>
+            {(['it', 'en'] as const).map(option => <button key={option} type="button" lang={option} aria-label={option === 'it' ? 'Italiano' : 'English'} aria-pressed={language === option} onClick={() => {
+              setLanguage(option)
+              storePreference(languageKey, option)
+            }}>{option.toUpperCase()}</button>)}
+          </div>
           <button className="icon-button menu-button" aria-expanded={menu} aria-controls="site-navigation" aria-label="Menu" onClick={() => setMenu(!menu)}><Menu size={21}/></button>
         </div>
       </div>
@@ -56,7 +58,7 @@ export function Home() {
           </div>
           <figure className="hero-visual">
             <div className="hero-grid" aria-hidden="true"/>
-            <img className="factory-hero" src={asset('aurora.webp')} alt={translate('Veduta della Cartiera Aurora con tre linee di lavorazione')} width="1320" height="880" fetchPriority="high"/>
+            <AuroraImage className="factory-hero" alt={translate('Veduta della Cartiera Aurora con tre linee di lavorazione')}/>
             <figcaption>{translate('Fabbrica virtuale')}</figcaption>
           </figure>
         </div>
