@@ -106,3 +106,7 @@
 .builder-options, .builder-flow .sim-disclosure > label { margin: .65rem; }
 .asset-fields .sim-disclosure > :not(summary) { margin: .6rem; }
 .save-result-note { color: var(--muted); font-size: .88rem; }
+
+.history-comparison { overflow-x: auto; }
+.history-comparison th, .history-comparison td { min-width: 8rem; }
+.report-action input[readonly] { max-width: min(100%, 22rem); }

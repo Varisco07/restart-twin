@@ -21,6 +21,8 @@ export const scenarios = [
   { id: 'it', name: 'Interruzione dei servizi IT', short: 'Servizi IT', description: 'Si ferma la supervisione degli ordini. Le linee che non dipendono dai server restano attive.', failed: ['servers'] },
   { id: 'backup', name: 'Backup indisponibile', short: 'Backup', description: 'La copia dei dati risulta indisponibile. La produzione può proseguire.', failed: ['backup'] },
   { id: 'network', name: 'Guasto della rete interna', short: 'Rete interna', description: 'Le linee perdono la connessione. Dopo il ripristino della rete, ciascuna richiede una procedura di riavvio.', failed: ['network'] },
+  { id: 'storage', name: 'Archivio di produzione indisponibile', short: 'Archivio', description: 'Ricette e dati di lavorazione sono indisponibili. La linea C rimane operativa.', failed: ['storage'] },
+  { id: 'combined', name: 'Fermo dei servizi e del backup', short: 'Servizi e backup', description: 'I server di fabbrica e il servizio di backup sono fermi contemporaneamente.', failed: ['servers', 'backup'] },
 ] as const satisfies readonly { id: string; name: string; short: string; description: string; failed: readonly ServiceId[] }[]
 
 export type ScenarioId = typeof scenarios[number]['id']

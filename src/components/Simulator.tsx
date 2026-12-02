@@ -1,3 +1,6 @@
+import { trackScenario } from './analytics'
+import { useLanguage } from './LanguageProvider'
+import { interfaceEnglish } from './interfaceEnglish'
 import { ThemeToggle } from './ThemeToggle'
 import { Activity, ArrowLeft, BookOpen, ChartNoAxesCombined, ChevronDown, Clock3, Factory, GitBranch, LayoutDashboard, Maximize, Minimize, Pause, Play, RotateCcw, Server, SlidersHorizontal, Zap } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
@@ -7,6 +10,7 @@ import { goals, minutes, referencePlanLabel, planRun, rateAt, statusAt } from '.
 import type { Goal } from '../simulation/engine'
 import { demoInput } from '../simulation/model'
 import { GoalPicker, ReportButton } from '../workspace/RunResult'
+import { ShareRun } from '../workspace/ShareRun'
 import { saveDemoResult } from '../workspace/storage'
 import '../workspace/workspace.css'
 import { Brand } from './Brand'
@@ -26,6 +30,8 @@ const sideItems = [
 ]
 
 export default function Simulator({ guided }: { guided: boolean }) {
+  const { language } = useLanguage()
+  const t = language === 'en' ? interfaceEnglish : (text: string) => text
   const [picker, setPicker] = useState<ScenarioId>('datacenter')
   const [scenario, setScenario] = useState<ScenarioId>()
   const [parameters, setParameters] = useState<Parameters>(defaults)
@@ -155,6 +161,7 @@ export default function Simulator({ guided }: { guided: boolean }) {
   function selectScenario() {
     resetClock()
     setScenario(picker)
+    trackScenario(picker)
     setSaveNotice('')
     if (tutorialStep !== undefined) {
       setTutorialSimulated(true)
@@ -210,37 +217,37 @@ export default function Simulator({ guided }: { guided: boolean }) {
     <a className="skip" href="#panoramica" onClick={event => { event.preventDefault(); jump('panoramica') }}>Vai al simulatore</a>
     <aside className="sidebar">
       <Brand/>
-      <nav aria-label="Navigazione simulatore">{sideItems.filter(item => plan || item.id === 'panoramica' || item.id === 'what-if').map(({ id, icon: Icon, name }) => <button key={id} className={section === id ? 'side-link selected' : 'side-link'} aria-current={section === id ? 'location' : undefined} onClick={() => jump(id)}><Icon size={18}/> {name}</button>)}</nav>
-      <a className="side-link side-home" href="#"><ArrowLeft size={17}/> Sito istituzionale</a>
+      <nav aria-label="Navigazione simulatore">{sideItems.filter(item => plan || item.id === 'panoramica' || item.id === 'what-if').map(({ id, icon: Icon, name }) => <button key={id} className={section === id ? 'side-link selected' : 'side-link'} aria-current={section === id ? 'location' : undefined} onClick={() => jump(id)}><Icon size={18}/> {t(name)}</button>)}</nav>
+      <a className="side-link side-home" href="#"><ArrowLeft size={17}/> {t('Sito istituzionale')}</a>
     </aside>
     <div className="sim-body">
-      <header className="sim-header">
-        <span className="sim-title">Restart Twin <span>/</span> Simulatore</span>
+      <header className="sim-header" lang={language}>
+        <span className="sim-title">Restart Twin <span>/</span> {t('Simulatore')}</span>
         <span className="sr-only" role="status">{status}</span>
         <button ref={tutorialButton} className="button button-outline tutorial-launch" onClick={startTutorial}><BookOpen size={15}/> Tutorial</button>
-        <button className="icon-button reset-icon" aria-label="Riavvia simulazione" title="Riavvia simulazione" onClick={reset}><RotateCcw size={17}/></button>
-        <button className="icon-button" aria-label={fullscreen || presentation ? 'Esci da schermo intero' : 'Schermo intero'} title="Modalità presentazione" onClick={() => void toggleFullscreen()}>{fullscreen || presentation ? <Minimize size={17}/> : <Maximize size={17}/>}</button>
-        <ThemeToggle/>
+        <button className="icon-button reset-icon" aria-label={t('Riavvia simulazione')} title={t('Riavvia simulazione')} onClick={reset}><RotateCcw size={17}/></button>
+        <button className="icon-button" aria-label={t(fullscreen || presentation ? 'Esci da schermo intero' : 'Schermo intero')} title={t('Modalità presentazione')} onClick={() => void toggleFullscreen()}>{fullscreen || presentation ? <Minimize size={17}/> : <Maximize size={17}/>}</button>
+        <ThemeToggle language={language}/>
       </header>
       <main className="sim-content page-enter">
         <section id="panoramica" tabIndex={-1} className="overview">
           <div className="overview-heading">
-            <div><h1>Cartiera Aurora</h1><p>Prova un guasto su una fabbrica virtuale.</p></div>
+            <div><h1>Cartiera Aurora</h1><p>{t('Prova un guasto su una fabbrica virtuale.')}</p><a className="text-link" href="#/officina">{t('Prova anche Officina Aurora')}</a></div>
           </div>
           <div className="control-grid">
             <article className="panel scenario-panel">
-              <h2>1. Scegli un guasto</h2>
+              <h2>{t('1. Scegli un guasto')}</h2>
               <label className="scenario-label" htmlFor="scenario">Guasto simulato</label>
               <div className="select-wrap"><select data-tutorial="scenario" id="scenario" value={picker} onChange={event => setPicker(event.target.value as ScenarioId)}>
-                {scenarios.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
+                {scenarios.map(item => <option key={item.id} value={item.id}>{t(item.name)}</option>)}
               </select><ChevronDown size={16} aria-hidden="true"/></div>
-              <p className="scenario-note">{event.description}</p>
-              <button className={`button ${activeScenario?.id === picker ? 'button-outline' : 'button-primary'}`} data-tutorial="start" onClick={selectScenario}><Zap size={17}/> Simula interruzione</button>
-              <button className="text-link what-link" onClick={() => jump('what-if')}><SlidersHorizontal size={15}/> Modifica i parametri</button>
+              <p className="scenario-note">{t(event.description)}</p>
+              <button className={`button ${activeScenario?.id === picker ? 'button-outline' : 'button-primary'}`} data-tutorial="start" onClick={selectScenario}><Zap size={17}/> {t('Simula interruzione')}</button>
+              <button className="text-link what-link" onClick={() => jump('what-if')}><SlidersHorizontal size={15}/> {t('Modifica i parametri')}</button>
             </article>
             <article className="panel map-panel" id="impatto" tabIndex={-1} aria-labelledby="impact-title" aria-describedby={activeScenario ? 'impact-lines' : undefined}>
               <div className="impact-head" data-tutorial="impact">
-                <h2 id="impact-title">2. Guarda cosa si ferma</h2>
+                <h2 id="impact-title">{t('2. Guarda cosa si ferma')}</h2>
                 {!activeScenario && <p>Prima del guasto, tutte le linee producono.</p>}
                 {activeScenario && <><p>{activeScenario.name}</p>
                   <p className="impact-summary">
@@ -253,32 +260,32 @@ export default function Simulator({ guided }: { guided: boolean }) {
                   </li>)}</ul>
                 </>}
               </div>
-              {activeScenario && <div className="impact-next"><button className="button button-primary" data-tutorial="compare" onClick={openComparison}>Confronta le ripartenze</button></div>}
+              {activeScenario && <div className="impact-next"><button className="button button-primary" data-tutorial="compare" onClick={openComparison}>{t('Confronta le ripartenze')}</button></div>}
               <div className="map-stage"><FactoryMap plan={plan} minute={clock} selected={component} onSelect={id => { setComponent(id); setInspect(true) }} connections={connections}/></div>
               <div className="map-tools">
-                <button className="text-link" aria-pressed={connections} onClick={() => setConnections(!connections)}><GitBranch size={15}/> Dipendenze</button>
-                {activeScenario && <button className="text-link" onClick={() => jump('ripristino')}><Clock3 size={15}/> Segui il ripristino</button>}
+                <button className="text-link" aria-pressed={connections} onClick={() => setConnections(!connections)}><GitBranch size={15}/> {t('Dipendenze')}</button>
+                {activeScenario && <button className="text-link" onClick={() => jump('ripristino')}><Clock3 size={15}/> {t('Segui il ripristino')}</button>}
               </div>
               {inspect && <div className="component-detail" aria-live="polite"><div><strong>{current.name}</strong><span className={`pill ${currentStatus}`}>{statusLabel[currentStatus]}</span></div><small>{'product' in current ? `${current.product} · Capacità ${current.rate} t/h` : current.description}</small>{'product' in current && currentStatus === 'offline' && waitingFor.length > 0
                 ? <small>In attesa di <strong>{new Intl.ListFormat('it').format(waitingFor)}</strong>.</small>
                 : current.dependencies.length > 0 && <small>Dipende da {current.dependencies.map(id => services.find(s => s.id === id)?.name.toLowerCase()).join(', ')}</small>}</div>}
             </article>
           </div>
-          {activeScenario && <details className="sim-disclosure impact-indicators"><summary>Indicatori della fabbrica</summary>
+          {activeScenario && <details className="sim-disclosure impact-indicators"><summary>{t('Indicatori della fabbrica')}</summary>
             <div className="stats-grid">{kpis.map(({ title, value, icon: Icon }) => <article className="panel stat" key={title}><span><Icon size={16}/> {title}</span><strong>{value}</strong></article>)}</div>
           </details>}
         </section>
         {compared && runInput && <section id="confronto" tabIndex={-1} className="sim-section" aria-labelledby="comparison-title">
-          <div className="sim-section-head"><h2 id="comparison-title">3. Confronta le ripartenze</h2><p>Stesso guasto e stesse risorse. I piani cambiano l’ordine degli interventi.</p></div>
+          <div className="sim-section-head"><h2 id="comparison-title">{t('3. Confronta le ripartenze')}</h2><p>Stesso guasto e stesse risorse. I piani cambiano l’ordine degli interventi.</p></div>
           <ComparisonSummary key={`${scenario}-${goal}`} plans={compared} factory={runInput.factory}/>
           <div className="result-settings">
             <GoalPicker goal={goal} onChange={value => { resetClock(); setSaveNotice(''); setGoal(value); setStrategy('optimized') }}/>
-            <div className="work-actions"><ReportButton input={runInput} goal={goal}/>
-              <button className="button button-outline" onClick={() => { const result = saveDemoResult(runInput, goal); setSaveNotice(result === 'saved' ? 'Risultato salvato nello storico.' : result === 'existing' ? 'Questo risultato è già nello storico.' : 'Salvataggio locale non disponibile.') }}>Salva nello storico</button>
-              <a className="button button-outline" href="#/storico">Apri lo storico</a>
+            <div className="work-actions"><ReportButton input={runInput} goal={goal}/><ShareRun input={runInput} goal={goal}/>
+              <button className="button button-outline" onClick={() => { const result = saveDemoResult(runInput, goal); setSaveNotice(result === 'saved' ? 'Risultato salvato nello storico.' : result === 'existing' ? 'Questo risultato è già nello storico.' : 'Salvataggio locale non disponibile.') }}>{t('Salva nello storico')}</button>
+              <a className="button button-outline" href="#/storico">{t('Apri lo storico')}</a>
               {saveNotice && <p role="status">{saveNotice}</p>}
             </div>
-            <details className="sim-disclosure"><summary>Tabella, grafico e metodo</summary>
+            <details className="sim-disclosure"><summary>{t('Tabella, grafico e metodo')}</summary>
               <Comparison plans={compared} goal={goal} factory={runInput.factory} compact/>
             </details>
           </div>

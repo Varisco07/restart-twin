@@ -95,12 +95,13 @@ export function FactoryMap({ plan, minute, selected, onSelect, connections }: {
       const x = servicePositions[i]
       const light = colors[statusAt(plan, service.id, minute)]
       const [sx, sy] = project(x+15, 24, 34+i*3)
-      return <g key={service.id} {...interactive(service.id, service.name)}>
+      const label = ['NET', 'SAN', 'SRV', 'BKP'][i]
+      return <g key={service.id} {...interactive(service.id, `${label} · ${service.name}`)}>
         <polygon className="map-target" points={points([x-8,12],[x+49,12],[x+49,54],[x-8,54])} fill={light} fillOpacity={selected === service.id ? '.24' : '.07'} stroke={light} strokeOpacity={selected === service.id ? '1' : '.45'}/>
         <polygon points={points([x-8,12,35],[x+44,12,35],[x+53,54],[x-8,54])} fill="transparent"/>
         <Rack x={x} variant={i}/>
         <rect x={sx-10} y={sy-9} width="28" height="15" rx="3" fill="#101a2a" stroke={light} strokeOpacity=".55"/>
-        <text x={sx+4} y={sy+2} textAnchor="middle" fill={light} className="map-service-label">{['NET', 'SAN', 'SRV', 'BKP'][i]}</text>
+        <text x={sx+4} y={sy+2} textAnchor="middle" fill={light} className="map-service-label">{label}</text>
       </g>
     })}
     {lines.map((line, i) => {

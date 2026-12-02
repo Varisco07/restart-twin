@@ -28,7 +28,7 @@ export function LanguageMenu({ language, onChange }: { language: Language; onCha
   const trigger = useRef<HTMLButtonElement>(null)
   const listId = useId()
   const current = languages.find(option => option.code === language)!
-  const label = language === 'en' ? 'Home language' : 'Lingua della home'
+  const label = language === 'en' ? 'Interface language' : 'Lingua dell’interfaccia'
 
   return <div className="home-language" onBlur={event => {
     if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false)
@@ -38,8 +38,8 @@ export function LanguageMenu({ language, onChange }: { language: Language; onCha
       trigger.current?.focus()
     }
   }}>
-    <button ref={trigger} className="language-trigger" type="button" aria-label={`${label}: ${current.name}`} aria-expanded={open} aria-controls={listId} onClick={() => setOpen(!open)}>
-      <Flag country={current.flag}/><span>{current.code.toUpperCase()}</span><ChevronDown size={14} aria-hidden="true"/>
+    <button ref={trigger} className="language-trigger" type="button" aria-labelledby={`${listId}-code ${listId}-label`} aria-expanded={open} aria-controls={listId} onClick={() => setOpen(!open)}>
+      <Flag country={current.flag}/><span id={`${listId}-code`}>{current.code.toUpperCase()}</span><span id={`${listId}-label`} className="sr-only">{label}: {current.name}</span><ChevronDown size={14} aria-hidden="true"/>
     </button>
     <ul className="language-options" id={listId} hidden={!open}>
       {languages.map(option => <li key={option.code}>

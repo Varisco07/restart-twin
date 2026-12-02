@@ -8,10 +8,11 @@ import { languageKey, readPreference, themeKey } from './preferences'
 describe('Preferenze della home', () => {
   it('mantiene entrambi i controlli nella navigazione pubblica', () => {
     const html = renderToStaticMarkup(createElement(Home))
-    expect(html).toMatch(/<header[\s\S]*Lingua della home[\s\S]*Alterna tema chiaro e scuro[\s\S]*<\/header>/)
+    expect(html).toMatch(/<header[\s\S]*Lingua dell’interfaccia[\s\S]*Alterna tema chiaro e scuro[\s\S]*<\/header>/)
     expect(html).toMatch(/lang="it" aria-pressed="true"/)
     expect(html).toMatch(/lang="en" aria-pressed="false"/)
-    expect(html).toContain('aria-label="Lingua della home: Italiano" aria-expanded="false"')
+    expect(html).toMatch(/aria-labelledby="[^"]+" aria-expanded="false"/)
+    expect(html).toContain('Lingua dell’interfaccia: Italiano')
     expect(homeEnglish('Prova la demo guidata')).toBe('Try the guided demo')
   })
 

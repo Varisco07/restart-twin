@@ -14,30 +14,71 @@ const runsKey = 'restart-twin.runs.v1'
 
 export const invalidStorageMessage = 'Alcuni dati locali non sono leggibili. Le configurazioni valide restano disponibili.'
 
-function read<T extends { id: string }>(key: string, isValid: (item: unknown) => item is T, storage?: Storage) {
+const schemaVersion = 1
+export const maxBackupBytes = 2_000_000
+
+function checkItems<T extends { id: string }>(values: unknown, isValid: (item: unknown) => item is T) {
+  if (!Array.isArray(values)) return { items: [], invalid: true }
+  const seen = new Set<string>()
+  const items = values.filter((item): item is T => {
+    if (!isValid(item) || seen.has(item.id)) return false
+    seen.add(item.id)
+    return true
+  })
+  return { items, invalid: items.length !== values.length }
+}
+
+function readValue(key: string, storage?: Storage): unknown {
+  return JSON.parse((storage ?? localStorage).getItem(key) ?? '[]')
+}
+
+export function isGoal(value: unknown): value is Goal {
+  return typeof value === 'string' && Object.hasOwn(goals, value)
+}
+
+function isSavedRun(item: unknown): item is SavedRun {
+  return isRecord(item) && isRecordId(item.id) && typeof item.savedAt === 'string' && item.savedAt.length <= 40 &&
+    Number.isFinite(Date.parse(item.savedAt)) && isGoal(item.goal) && !validateRun(item.input)
+}
+
+export function readFactories(storage?: Storage) {
   try {
-    const values: unknown = JSON.parse((storage ?? localStorage).getItem(key) ?? '[]')
-    if (!Array.isArray(values)) return { items: [], invalid: true }
-    const seen = new Set<string>()
-    const items = values.filter((item): item is T => {
-      if (!isValid(item) || seen.has(item.id)) return false
-      seen.add(item.id)
-      return true
-    })
-    return { items, invalid: items.length !== values.length }
+    return checkItems(readValue(factoryKey, storage), (item): item is Factory => !validateFactory(item))
   } catch {
     return { items: [], invalid: true }
   }
 }
 
-function isGoal(value: unknown): value is Goal {
-  return typeof value === 'string' && Object.hasOwn(goals, value)
+export function readRuns(storage?: Storage) {
+  try {
+    const data = readValue(runsKey, storage)
+    const values = isRecord(data) && data.schemaVersion === schemaVersion ? data.runs : data
+    return checkItems(values, isSavedRun)
+  } catch {
+    return { items: [], invalid: true }
+  }
 }
 
-export const readFactories = (storage?: Storage) => read(factoryKey, (item): item is Factory => !validateFactory(item), storage)
-export const readRuns = (storage?: Storage) => read(runsKey, (item): item is SavedRun =>
-  isRecord(item) && isRecordId(item.id) && typeof item.savedAt === 'string' && item.savedAt.length <= 40 &&
-  Number.isFinite(Date.parse(item.savedAt)) && isGoal(item.goal) && !validateRun(item.input), storage)
+export function exportHistory(storage?: Storage) {
+  return JSON.stringify({ schemaVersion, runs: readRuns(storage).items }, null, 2)
+}
+
+export function importHistory(contents: string, storage?: Storage) {
+  try {
+    if (new TextEncoder().encode(contents).length > maxBackupBytes) return { error: 'Il file supera il limite di 2 MB.' }
+    const data: unknown = JSON.parse(contents)
+    if (!isRecord(data) || data.schemaVersion !== schemaVersion) return { error: 'Versione del backup non supportata.' }
+    const { items, invalid } = checkItems(data.runs, isSavedRun)
+    if (invalid) return { error: 'Il backup contiene simulazioni non valide o duplicate.' }
+    const existing = getRuns(storage)
+    const ids = new Set(existing.map(run => run.id))
+    const added = items.filter(run => !ids.has(run.id))
+    if (added.length && !writeRuns([...added, ...existing], storage)) return { error: 'Il browser non ha consentito il salvataggio.' }
+    return { added: added.length }
+  } catch {
+    return { error: 'Il file non è un backup JSON leggibile.' }
+  }
+}
 export const getFactories = (storage?: Storage) => readFactories(storage).items
 export const getRuns = (storage?: Storage) => readRuns(storage).items
 
@@ -51,6 +92,16 @@ function write(key: string, value: unknown, storage?: Storage) {
   }
 }
 
+function writeRuns(runs: SavedRun[], storage?: Storage) {
+  try {
+    const current = readValue(runsKey, storage)
+    if (isRecord(current) && Object.hasOwn(current, 'schemaVersion') && current.schemaVersion !== schemaVersion) return false
+  } catch {
+    // Malformed data can be replaced when a new run is explicitly saved.
+  }
+  return write(runsKey, { schemaVersion, runs }, storage)
+}
+
 export function saveFactory(factory: Factory, storage?: Storage) {
   return !validateFactory(factory) && write(factoryKey, [factory, ...getFactories(storage).filter(item => item.id !== factory.id)], storage)
 }
@@ -58,7 +109,7 @@ export function saveFactory(factory: Factory, storage?: Storage) {
 export function saveRun(input: RunInput, goal: Goal, id?: string, storage?: Storage): SavedRun | undefined {
   if ((id !== undefined && !isRecordId(id)) || !isGoal(goal) || validateRun(input)) return undefined
   const item = { id: id ?? recordId(), input, goal, savedAt: new Date().toISOString() }
-  return write(runsKey, [item, ...getRuns(storage).filter(run => run.id !== item.id)], storage) ? item : undefined
+  return writeRuns([item, ...getRuns(storage).filter(run => run.id !== item.id)], storage) ? item : undefined
 }
 
 export function saveDemoResult(input: RunInput, goal: Goal, storage?: Storage): 'saved' | 'existing' | 'failed' {
@@ -72,9 +123,9 @@ export function saveDemoResult(input: RunInput, goal: Goal, storage?: Storage): 
     input.factory.assets.every(asset => run.input.factory.assets.some(previous => previous.id === asset.id && previous.priority === asset.priority)))
   if (exists) return 'existing'
   const item = { id: recordId(), input, goal, savedAt: new Date().toISOString() }
-  return write(runsKey, [item, ...runs], storage) ? 'saved' : 'failed'
+  return writeRuns([item, ...runs], storage) ? 'saved' : 'failed'
 }
 
 export function removeRun(id: string, storage?: Storage) {
-  return write(runsKey, getRuns(storage).filter(run => run.id !== id), storage)
+  return writeRuns(getRuns(storage).filter(run => run.id !== id), storage)
 }

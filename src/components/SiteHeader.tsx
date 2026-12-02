@@ -4,7 +4,7 @@ import { Brand } from './Brand'
 import { LanguageMenu } from './LanguageMenu'
 import { ThemeToggle } from './ThemeToggle'
 import { homeEnglish } from './homeEnglish'
-import type { Language } from './preferences'
+import { useLanguage } from './LanguageProvider'
 
 const links = [
   { href: '#prodotto', label: 'Come funziona' },
@@ -13,24 +13,19 @@ const links = [
   { href: '#/storico', label: 'Storico' },
 ]
 
-type Props = {
-  page?: string
-  language?: Language
-  onLanguageChange?: (language: Language) => void
-}
-
-export function SiteHeader({ page, language = 'it', onLanguageChange }: Props) {
+export function SiteHeader({ page }: { page?: string }) {
+  const { language, selectLanguage } = useLanguage()
   const [menu, setMenu] = useState(false)
   const translate = language === 'en' ? homeEnglish : (label: string) => label
 
-  return <header className="site-header">
+  return <header className="site-header" lang={language}>
     <div className="site-width nav-wrap">
       <Brand/>
       <nav aria-label={translate('Navigazione principale')} className={menu ? 'site-nav is-open' : 'site-nav'} id="site-navigation">
         {links.map(({ href, label }) => <a key={href} href={href} aria-current={page && href === `#/${page}` ? 'page' : undefined} onClick={() => setMenu(false)}>{translate(label)}</a>)}
       </nav>
       <div className="nav-actions">
-        {onLanguageChange && <LanguageMenu language={language} onChange={onLanguageChange}/>}
+        <LanguageMenu language={language} onChange={selectLanguage}/>
         <button type="button" className="icon-button menu-button" aria-expanded={menu} aria-controls="site-navigation" aria-label="Menu" onClick={() => setMenu(!menu)}><Menu size={21}/></button>
         <ThemeToggle language={language}/>
       </div>

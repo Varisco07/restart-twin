@@ -2,8 +2,9 @@ import { StrictMode, useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import './styles.css'
 import './themes.css'
+import { trackPage } from './components/analytics'
+import { LanguageProvider } from './components/LanguageProvider'
 import { Home } from './components/Home'
-import { syncStoredTheme } from './components/ThemeToggle'
 
 import Simulator from './components/Simulator'
 import Academy from './learning/Academy'
@@ -12,22 +13,23 @@ import Challenge from './workspace/Challenge'
 import History from './workspace/History'
 import Presentation from './workspace/Presentation'
 import Credits from './components/Credits'
+import { ExampleFactory } from './workspace/ExampleFactory'
+import { SharedRun } from './workspace/SharedRun'
+import { Workspace } from './workspace/Workspace'
 import { PageRecovery } from './components/PageRecovery'
 
 function App() {
   const [hash, setHash] = useState(location.hash)
   const [, route, detail] = hash.split('/')
-  const page = ['simulatore', 'academy', 'builder', 'challenge', 'storico', 'presentazione', 'crediti'].includes(route) ? route : 'home'
+  const page = ['simulatore', 'academy', 'builder', 'challenge', 'storico', 'presentazione', 'crediti', 'condivisa', 'officina'].includes(route) ? route : hash.startsWith('#/') && hash !== '#/' ? 'not-found' : 'home'
 
   useEffect(() => {
     const navigate = () => setHash(location.hash)
     window.addEventListener('hashchange', navigate)
-    window.addEventListener('storage', syncStoredTheme)
-    return () => {
-      window.removeEventListener('hashchange', navigate)
-      window.removeEventListener('storage', syncStoredTheme)
-    }
+    return () => window.removeEventListener('hashchange', navigate)
   }, [])
+
+  useEffect(() => { trackPage(page) }, [page])
 
   useEffect(() => {
     if (page === 'home' && hash.length > 1 && !hash.startsWith('#/')) {
@@ -44,9 +46,14 @@ function App() {
     case 'challenge': return <Challenge/>
     case 'storico': return <History runId={detail}/>
     case 'presentazione': return <Presentation slide={detail}/>
+    case 'officina': return <ExampleFactory/>
+    case 'condivisa': return <SharedRun key={hash} payload={detail}/>
+    case 'not-found': return <Workspace title="Pagina non trovata" subtitle="Questo indirizzo non corrisponde a una pagina di Restart Twin.">
+      <a className="text-link" href="#">Torna alla Home</a>
+    </Workspace>
     case 'crediti': return <Credits/>
     default: return <Home/>
   }
 }
 
-createRoot(document.getElementById('root')!).render(<StrictMode><PageRecovery><App/></PageRecovery></StrictMode>)
+createRoot(document.getElementById('root')!).render(<StrictMode><PageRecovery><LanguageProvider><App/></LanguageProvider></PageRecovery></StrictMode>)

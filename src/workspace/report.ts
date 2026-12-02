@@ -14,14 +14,34 @@ const teal = [0, 143, 127] as const
 const maxWidth = 174
 const unitValue = new Intl.NumberFormat('it-IT', { style: 'currency', currency: 'EUR', maximumFractionDigits: 2 })
 
-export function makeReport(input: RunInput, goal: Goal) {
-  const problem = validateRun(input)
-  if (problem || !Object.hasOwn(goals, goal)) throw new Error(problem ?? 'Obiettivo del report non valido.')
+function createDocument() {
   const doc = new jsPDF({ unit: 'mm', format: 'a4', compress: true })
   doc.addFileToVFS('regular.ttf', regularFont.split(',')[1])
   doc.addFileToVFS('bold.ttf', boldFont.split(',')[1])
   doc.addFont('regular.ttf', 'report', 'normal')
   doc.addFont('bold.ttf', 'report', 'bold')
+  return doc
+}
+
+export function makeAcademyCertificate(name: string, score: number, total: number) {
+  const doc = createDocument()
+  doc.setFont('report', 'bold').setFontSize(28).setTextColor(...blue)
+  doc.text('Restart Twin Academy', 18, 30)
+  doc.setFontSize(19).setTextColor(...paper)
+  doc.text('Attestato di completamento', 18, 52)
+  doc.setFont('report', 'normal').setFontSize(14)
+  doc.text(doc.splitTextToSize(name, maxWidth), 18, 72)
+  doc.text(`Quiz finale completato · ${score}/${total}`, 18, 105)
+  doc.setFontSize(11).setTextColor(...muted)
+  doc.text('Percorso dimostrativo · Innovation Week', 18, 119)
+  doc.text('Attestato di partecipazione al percorso formativo.', 18, 127)
+  return doc
+}
+
+export function makeReport(input: RunInput, goal: Goal) {
+  const problem = validateRun(input)
+  if (problem || !Object.hasOwn(goals, goal)) throw new Error(problem ?? 'Obiettivo del report non valido.')
+  const doc = createDocument()
   const { factory, event } = input
   const plans = planRun(input)
   const selected = plans[goal]

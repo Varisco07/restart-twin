@@ -1,11 +1,9 @@
 import { AuroraImage } from './AuroraImage'
 import { Activity, BookOpen, CirclePlay, GitBranch, Workflow } from 'lucide-react'
-import { useState } from 'react'
 import { SiteHeader } from './SiteHeader'
 import { SiteFooter } from './SiteFooter'
 import './home.css'
-import { languageKey, readPreference, storePreference } from './preferences'
-import type { Language } from './preferences'
+import { useLanguage } from './LanguageProvider'
 import { homeEnglish } from './homeEnglish'
 
 const process = [
@@ -14,16 +12,11 @@ const process = [
   { icon: Workflow, title: 'Confronta le ripartenze', text: 'Scopri quando torna a produrre la prima linea e quanto vale la produzione mancata.' },
 ]
 export function Home() {
-  const [language, setLanguage] = useState<Language>(() => {
-    try { return readPreference(window.localStorage, languageKey, ['it', 'en'], 'it') } catch { return 'it' }
-  })
+  const { language } = useLanguage()
   const translate = (text: string) => language === 'en' ? homeEnglish(text) : text
   return <div className="site restart-home" lang={language}>
     <a className="skip" href="#contenuto">{translate('Vai al contenuto')}</a>
-    <SiteHeader language={language} onLanguageChange={option => {
-      setLanguage(option)
-      storePreference(languageKey, option)
-    }}/>
+    <SiteHeader/>
     <main id="contenuto" className="page-enter">
       <section className="hero">
         <div className="site-width hero-inner">
@@ -35,7 +28,7 @@ export function Home() {
               <a className="button button-primary" href="#/simulatore/tutorial"><CirclePlay size={18}/> {translate('Prova la demo guidata')}</a>
               <a className="text-link" href="#/simulatore">{translate('Apri il simulatore')}</a>
             </div>
-            {language === 'en' && <p className="home-language-note">The simulator and Academy are available in Italian.</p>}
+            {language === 'en' && <p className="home-language-note">The detailed simulation and Academy content are currently in Italian.</p>}
           </div>
           <figure className="hero-visual">
             <div className="hero-grid" aria-hidden="true"/>

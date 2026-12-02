@@ -26,6 +26,10 @@ function subscribeToTheme(onChange: () => void) {
   return () => window.removeEventListener(themeChangeEvent, onChange)
 }
 
-export function useLightTheme() {
-  return useSyncExternalStore(subscribeToTheme, () => document.documentElement.dataset.theme === 'light', () => false)
+export function useTheme(): Theme {
+  return useSyncExternalStore(subscribeToTheme, () => document.documentElement.dataset.theme === 'light' ? 'light' : 'dark', () => 'dark')
+}
+
+export function selectTheme(theme: Theme) {
+  window.dispatchEvent(new CustomEvent('restart-twin:theme-select', { detail: theme }))
 }

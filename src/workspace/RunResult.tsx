@@ -7,6 +7,7 @@ import type { Goal } from '../simulation/engine'
 import { kindLabel } from '../simulation/model'
 import type { RunInput } from '../simulation/model'
 import { saveRun } from './storage'
+import { ShareRun } from './ShareRun'
 
 export function GoalPicker({ goal, onChange }: { goal: Goal; onChange: (goal: Goal) => void }) {
   return <label className="goal-picker">Obiettivo di Restart Twin
@@ -54,7 +55,7 @@ export function RunResult({ input, initialGoal = 'economic', runId }: { input: R
       <GoalPicker goal={goal} onChange={value => { setGoal(value); setMinute(0) }}/>
     </div>
     <ComparisonSummary key={goal} plans={compared} factory={factory}/>
-    <div className="work-actions"><ReportButton input={input} goal={goal}/><button className="button button-outline" onClick={save}><Save size={16}/> Salva nello storico</button>{message && <p role="status">{message}</p>}</div>
+    <div className="work-actions"><ReportButton input={input} goal={goal}/><ShareRun input={input} goal={goal}/><button className="button button-outline" onClick={save}><Save size={16}/> Salva nello storico</button>{message && <p role="status">{message}</p>}</div>
     <p className="save-result-note">Salva nello storico conserva questa interruzione e l’obiettivo selezionato.</p>
     <details className="sim-disclosure"><summary>Tabella, grafico e metodo</summary>
       <Comparison plans={compared} goal={goal} factory={factory} compact/>

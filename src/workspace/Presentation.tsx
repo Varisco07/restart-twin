@@ -1,6 +1,6 @@
 import { AuroraImage } from '../components/AuroraImage'
-import { useMemo, useState } from 'react'
-import { BookOpen, Boxes, CirclePlay, RotateCcw } from 'lucide-react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import { BookOpen, Boxes, CirclePlay, Maximize, RotateCcw } from 'lucide-react'
 import { ComparisonSummary } from '../components/Comparison'
 import { FactoryMap } from '../components/FactoryMap'
 import { euros, goals, minutes, planRun, rateAt } from '../simulation/engine'
@@ -20,16 +20,50 @@ export default function Presentation({ slide }: { slide?: string }) {
   const plans = useMemo(() => planRun(input), [])
   const plan = plans.economic
 
-  function restart() {
+  const restart = useCallback(() => {
     setApplied(false)
     setSelected('line-a')
     location.hash = '/presentazione'
-  }
+  }, [])
+
+  const [fullscreenNotice, setFullscreenNotice] = useState('')
+  const toggleFullscreen = useCallback(async () => {
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen()
+      else await document.documentElement.requestFullscreen()
+      setFullscreenNotice('')
+    } catch {
+      setFullscreenNotice('Schermo intero non disponibile in questo browser.')
+    }
+  }, [])
+
+  const canAdvance = stage < agenda.length - 1 && (stage !== 2 || applied)
+  useEffect(() => {
+    function shortcuts(event: KeyboardEvent) {
+      if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || event.defaultPrevented) return
+      if (event.target instanceof Element && event.target.closest('input, textarea, select, [contenteditable]')) return
+      if (event.key === 'ArrowLeft' && stage > 0) {
+        event.preventDefault()
+        location.hash = `/presentazione/${stage}`
+      } else if (event.key === 'ArrowRight' && canAdvance) {
+        event.preventDefault()
+        location.hash = `/presentazione/${stage + 2}`
+      } else if (event.key.toLowerCase() === 'f' && !event.repeat) {
+        void toggleFullscreen()
+      } else if (event.key === 'Escape' && document.fullscreenElement) {
+        void toggleFullscreen()
+      }
+    }
+    window.addEventListener('keydown', shortcuts)
+    return () => window.removeEventListener('keydown', shortcuts)
+  }, [stage, canAdvance, toggleFullscreen])
 
   return <Workspace title="Presentazione Innovation Week" subtitle="Una dimostrazione guidata di 3–5 minuti con uno scenario sintetico ripetibile.">
     <ol className="workspace-steps presentation-steps">{agenda.map((label, index) => <li key={label} aria-current={index === stage ? 'step' : undefined}><span>{index + 1}</span>{label}</li>)}</ol>
     <section className={`panel work-panel presentation-card${stage === 3 ? ' presentation-comparison' : ''}`}>
-      <div className="work-row"><h2>{agenda[stage]}</h2><button className="button button-outline" onClick={restart}><RotateCcw size={16}/> Ripristina demo</button></div>
+      <div className="work-row"><h2>{agenda[stage]}</h2><button className="button button-outline" onClick={restart}><RotateCcw size={16}/> Ripristina demo</button><button className="button button-outline" onClick={() => void toggleFullscreen()}><Maximize size={16}/> Schermo intero</button></div>
+      <p>Frecce per cambiare passo · F per lo schermo intero · Esc per uscirne.</p>
+      {fullscreenNotice && <p role="status">{fullscreenNotice}</p>}
       {stage === 0 && <div className="presentation-cover"><div><h3>Quando si ferma una linea, cosa fai ripartire per prima?</h3><p>Una fabbrica ferma produce meno. Restart Twin confronta due ordini di intervento per capire quando può tornare a produrre e quanto cambia il valore stimato della produzione mancata.</p></div><AuroraImage alt="Render della Cartiera Aurora"/></div>}
       {(stage === 1 || stage === 2) && <><p>{stage === 1 ? 'Cartiera Aurora è un’azienda fittizia con tre linee e quattro servizi. La capacità normale è di 25 tonnellate ogni ora.' : input.event.description}</p>
         {stage === 2 && <div className="work-actions"><button className="button button-primary" onClick={() => setApplied(true)}><CirclePlay size={17}/> Simula interruzione</button>{applied && <p role="status">A e B ferme. La Linea C continua a produrre {rateAt(plan, 0)} t/h.</p>}</div>}

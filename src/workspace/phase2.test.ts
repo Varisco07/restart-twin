@@ -3,8 +3,9 @@ import { defaults } from '../simulation/data'
 import { assetStatus, evaluateSelection, outcome, planRun, readyTasks } from '../simulation/engine'
 import { demoInput, validateFactory, validateRun } from '../simulation/model'
 import { makeReport } from './report'
-import { getFactories, getRuns, readFactories, readRuns, removeRun, saveDemoResult, saveFactory, saveRun } from './storage'
+import { exportHistory, importHistory, getFactories, getRuns, readFactories, readRuns, removeRun, saveDemoResult, saveFactory, saveRun } from './storage'
 import { factoryFrom, newAsset, templates } from './templates'
+import { readSharedRun, shareFragment } from './share'
 
 function storageFixture(): Storage {
   const values = new Map<string, string>()
@@ -163,4 +164,30 @@ it('riconosce un risultato Aurora salvato dalla versione precedente', () => {
   const original = saveRun(demoInput('datacenter'), 'economic', undefined, storage)
   expect(saveDemoResult(demoInput('datacenter'), 'economic', storage)).toBe('existing')
   expect(getRuns(storage)).toEqual([original])
+})
+
+it('migra lo storico precedente ed esporta e reimporta senza duplicare', () => {
+  const legacy = storageFixture()
+  const run = saveRun(demoInput('storage'), 'balanced', 'old-run', legacy)!
+  legacy.setItem('restart-twin.runs.v1', JSON.stringify([run]))
+  const backup = exportHistory(legacy)
+  const destination = storageFixture()
+  expect(importHistory(backup, destination)).toEqual({ added: 1 })
+  expect(importHistory(backup, destination)).toEqual({ added: 0 })
+  expect(readRuns(destination)).toEqual({ items: [run], invalid: false })
+  expect(JSON.parse(destination.getItem('restart-twin.runs.v1')!)).toMatchObject({ schemaVersion: 1 })
+  expect(importHistory('{"schemaVersion":2,"runs":[]}', destination).error).toBeDefined()
+  expect(importHistory(JSON.stringify({ schemaVersion: 1, runs: [run, null] }), destination).error).toBeDefined()
+  expect(getRuns(destination)).toEqual([run])
+})
+
+it('ricostruisce un link condiviso con i parametri originali e rifiuta input non validi', () => {
+  const input = demoInput('combined', { ...defaults, teams: 3, priorities: { ...defaults.priorities, 'line-b': 3 } })
+  const encoded = shareFragment(input, 'quick').split('/')[2]
+  const restored = readSharedRun(encoded)!
+  expect(restored).toMatchObject({ input: { durationPercent: input.durationPercent, event: { failed: input.event.failed }, factory: { teams: 3 } }, goal: 'quick' })
+  expect(planRun(restored.input)).toEqual(planRun(input))
+  expect(shareFragment(input, 'quick')).not.toContain('tonsPerOrder')
+  expect(readSharedRun('%')).toBeUndefined()
+  expect(readSharedRun(shareFragment({ ...input, durationPercent: 800 }, 'quick').split('/')[2])).toBeUndefined()
 })

@@ -7,6 +7,7 @@ export default function Credits() {
       <h2>Progetto e demo</h2>
       <p>Restart Twin è stato sviluppato dal team dell’Innovation Week. Cartiera Aurora è una fabbrica immaginaria e tutti i dati predefiniti sono sintetici.</p>
       <p>Lo storico delle simulazioni, le configurazioni e i progressi sono salvati nel browser in uso. Il report PDF viene generato sul dispositivo.</p>
+      <p>Quando attivata, la misurazione anonima conta le pagine e i guasti dimostrativi selezionati. I link condivisi e i dati salvati restano esclusi.</p>
     </section>
     <section className="panel work-panel">
       <h2>Materiali e software</h2>
