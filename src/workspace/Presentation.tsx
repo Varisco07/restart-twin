@@ -10,7 +10,7 @@ import { ReportButton } from './RunResult'
 import { templates } from './templates'
 import { Workspace } from './Workspace'
 
-const agenda = ['Il problema', 'La cartiera', 'Il fermo', 'Due piani', 'Valore economico', 'Factory Builder', 'Academy', 'Roadmap']
+const agenda = ['Il problema', 'La cartiera', 'Il fermo', 'Quale linea riparte prima?', 'Valore economico', 'Factory Builder', 'Academy', 'Roadmap']
 const input = demoInput('datacenter')
 
 export default function Presentation({ slide }: { slide?: string }) {
@@ -28,7 +28,7 @@ export default function Presentation({ slide }: { slide?: string }) {
 
   return <Workspace title="Presentazione Innovation Week" subtitle="Una dimostrazione guidata di 3–5 minuti con uno scenario sintetico ripetibile.">
     <ol className="workspace-steps presentation-steps">{agenda.map((label, index) => <li key={label} aria-current={index === stage ? 'step' : undefined}><span>{index + 1}</span>{label}</li>)}</ol>
-    <section className="panel work-panel presentation-card">
+    <section className={`panel work-panel presentation-card${stage === 3 ? ' presentation-comparison' : ''}`}>
       <div className="work-row"><h2>{agenda[stage]}</h2><button className="button button-outline" onClick={restart}><RotateCcw size={16}/> Ripristina demo</button></div>
       {stage === 0 && <div className="presentation-cover"><div><h3>Quando si ferma una linea, cosa fai ripartire per prima?</h3><p>Una fabbrica ferma produce meno. Restart Twin confronta due ordini di intervento per capire quando può tornare a produrre e quanto cambia il valore stimato della produzione mancata.</p></div><img src={asset('aurora.webp')} alt="Render della Cartiera Aurora" width="1320" height="880"/></div>}
       {(stage === 1 || stage === 2) && <><p>{stage === 1 ? 'Cartiera Aurora è un’azienda fittizia con tre linee e quattro servizi. La capacità normale è di 25 tonnellate ogni ora.' : input.event.description}</p>

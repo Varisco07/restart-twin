@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Download, Save } from 'lucide-react'
-import { Comparison } from '../components/Comparison'
+import { Comparison, ComparisonSummary } from '../components/Comparison'
 import { statusLabel } from '../components/FactoryMap'
 import { assetStatus, capacityAt, decimal, goals, minutes, planRun } from '../simulation/engine'
 import type { Goal } from '../simulation/engine'
@@ -40,6 +40,7 @@ export function RunResult({ input, initialGoal = 'economic', runId }: { input: R
   const [message, setMessage] = useState('')
   const plans = useMemo(() => planRun(input), [input])
   const plan = plans[goal]
+  const compared = { traditional: plans.traditional, optimized: plan }
   const clock = Math.min(minute, plan.full)
   const { factory } = input
   function save() {
@@ -52,7 +53,12 @@ export function RunResult({ input, initialGoal = 'economic', runId }: { input: R
       <div><h2>{input.event.name}</h2><p>{input.event.description}</p></div>
       <GoalPicker goal={goal} onChange={value => { setGoal(value); setMinute(0) }}/>
     </div>
-    <Comparison plans={{ traditional: plans.traditional, optimized: plan }} goal={goal} factory={factory}/>
+    <ComparisonSummary key={goal} plans={compared} factory={factory}/>
+    <div className="work-actions"><ReportButton input={input} goal={goal}/><button className="button button-outline" onClick={save}><Save size={16}/> Salva nello storico</button>{message && <p role="status">{message}</p>}</div>
+    <p className="save-result-note">Salva nello storico conserva questa interruzione e l’obiettivo selezionato.</p>
+    <details className="sim-disclosure"><summary>Tabella, grafico e metodo</summary>
+      <Comparison plans={compared} goal={goal} factory={factory} compact/>
+    </details>
     <div className="panel work-panel">
       <div className="work-row"><div><h3>Ripresa della fabbrica</h3><p>Sposta il cursore per seguire lo stato dei componenti.</p></div><strong>{minutes(clock)} · {decimal(capacityAt(plan, clock, factory.assets))} {factory.unit}/h</strong></div>
       <input type="range" aria-label="Tempo simulato" aria-valuetext={minutes(clock)} min="0" max={plan.full} value={clock} onChange={event => setMinute(Number(event.target.value))}/>
@@ -62,6 +68,5 @@ export function RunResult({ input, initialGoal = 'economic', runId }: { input: R
         return <li key={asset.id}><div><strong>{asset.name}</strong><small>{kindLabel[asset.kind]}</small></div><span className={`pill ${status}`}>{statusLabel[status]}</span>{step && <button className="text-link" onClick={() => setMinute(step.end)}>Torna operativo a {minutes(step.end)}</button>}</li>
       })}</ul>
     </div>
-    <div className="work-actions"><ReportButton input={input} goal={goal}/><button className="button button-outline" onClick={save}><Save size={16}/> Salva nello storico</button>{message && <p role="status">{message}</p>}</div>
   </section>
 }

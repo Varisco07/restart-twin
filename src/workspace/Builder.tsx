@@ -53,19 +53,24 @@ export default function Builder({ from }: { from?: string }) {
         {previous.current && <button className="button button-primary" onClick={() => go(1)}>Continua con la configurazione precedente</button>}
       </>}
       {step === 1 && <>
-        <div className="work-fields builder-business">
-          <label>Nome azienda<input maxLength={70} value={factory.name} onChange={event => setFactory({ ...factory, name: event.target.value })}/></label>
-          <label>Unità prodotta<input maxLength={14} value={factory.unit} onChange={event => setFactory({ ...factory, unit: event.target.value })}/></label>
-          <label>Valore in euro per unità<input type="number" min=".01" max="1000000" step="any" value={factory.euroPerUnit || ''} onChange={event => setFactory({ ...factory, euroPerUnit: Number(event.target.value) })}/></label>
-          <label>Squadre disponibili<select value={factory.teams} onChange={event => setFactory({ ...factory, teams: Number(event.target.value) })}>{[1, 2, 3].map(value => <option key={value}>{value}</option>)}</select></label>
-        </div>
+        <label>Nome azienda<input maxLength={70} value={factory.name} onChange={event => setFactory({ ...factory, name: event.target.value })}/></label>
         <AssetEditor factory={factory} active={active} onActive={setActive} onChange={setFactory} onNotice={setNotice}/>
+        <details className="sim-disclosure"><summary>Impostazioni della fabbrica</summary>
+          <div className="work-fields builder-options">
+            <label>Unità prodotta<input maxLength={14} value={factory.unit} onChange={event => setFactory({ ...factory, unit: event.target.value })}/></label>
+            <label>Valore in euro per unità<input type="number" min=".01" max="1000000" step="any" value={factory.euroPerUnit || ''} onChange={event => setFactory({ ...factory, euroPerUnit: Number(event.target.value) })}/></label>
+            <label>Squadre disponibili<select value={factory.teams} onChange={event => setFactory({ ...factory, teams: Number(event.target.value) })}>{[1, 2, 3].map(value => <option key={value}>{value}</option>)}</select></label>
+          </div>
+        </details>
+        <p>Salva configurazione conserva la fabbrica. Puoi salvare l’esito dopo la simulazione.</p>
         {problem && <p className="work-note">{problem}</p>}
       </>}
       {step === 2 && <>
-        <div className="work-fields"><label>Nome dell’interruzione<input value={eventName} maxLength={90} onChange={event => setEventName(event.target.value)}/></label>
-        <label>Durata rispetto alle ipotesi iniziali (%)<input type="number" min="50" max="200" value={duration || ''} onChange={event => setDuration(Number(event.target.value))}/></label></div>
+        <label>Nome dell’interruzione<input value={eventName} maxLength={90} onChange={event => setEventName(event.target.value)}/></label>
         <fieldset className="work-checks"><legend>Seleziona ciò che diventa indisponibile</legend>{factory.assets.map(item => <label key={item.id}><input type="checkbox" checked={failed.includes(item.id)} onChange={event => setFailed(event.target.checked ? [...failed, item.id] : failed.filter(id => id !== item.id))}/>{item.name}</label>)}</fieldset>
+        <details className="sim-disclosure"><summary>Durata dell’interruzione</summary>
+        <label>Durata rispetto alle ipotesi iniziali (%)<input type="number" min="50" max="200" value={duration || ''} onChange={event => setDuration(Number(event.target.value))}/></label>
+        </details>
         <p>Restart Twin calcola quali linee risentono del fermo e in quale ordine possono ripartire.</p>
       </>}
       {notice && <p className="work-note" role="status">{notice}</p>}

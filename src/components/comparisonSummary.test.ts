@@ -2,9 +2,18 @@ import { describe, expect, it } from 'vitest'
 import { scenarios } from '../simulation/data'
 import { euros, minutes, planRun } from '../simulation/engine'
 import { demoInput } from '../simulation/model'
-import { comparisonSummary } from './comparisonSummary'
+import { comparisonSummary, restartHeadline } from './comparisonSummary'
 
 describe('Sintesi delle ripartenze', () => {
+  it('adatta il titolo ad anticipo, parità, ritardo e assenza di fermo', () => {
+    const dataCenter = planRun(demoInput('datacenter'))
+    const backup = planRun(demoInput('backup'))
+    expect(restartHeadline(dataCenter.traditional, dataCenter.economic)).toBe('La prima linea riparte 4 ore prima')
+    expect(restartHeadline(dataCenter.economic, dataCenter.economic)).toBe('La prima linea riparte allo stesso tempo')
+    expect(restartHeadline(dataCenter.economic, dataCenter.traditional)).toBe('Il piano di riferimento riparte prima')
+    expect(restartHeadline(backup.traditional, backup.economic)).toBe('Cosa succede alla produzione?')
+  })
+
   it.each(scenarios)('riporta i valori dei due piani per $name', ({ id }) => {
     const { traditional, economic } = planRun(demoInput(id))
     const { restart, value } = comparisonSummary(traditional, economic)

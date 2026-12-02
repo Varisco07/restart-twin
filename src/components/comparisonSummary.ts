@@ -4,6 +4,19 @@ import type { Plan } from '../simulation/engine'
 export const firstRestart = (plan: Plan) => plan.restart ? minutes(plan.restart) : 'Nessun fermo'
 export const estimatedValue = (plan: Plan) => euros(plan.loss)
 
+export function restartHeadline(reference: Plan, selected: Plan) {
+  if (!reference.restart && !selected.restart) return 'Cosa succede alla produzione?'
+  const difference = reference.restart - selected.restart
+  if (difference < 0) return 'Il piano di riferimento riparte prima'
+  if (difference === 0) return 'La prima linea riparte allo stesso tempo'
+
+  const hours = Math.floor(difference / 60)
+  const remainder = difference % 60
+  const duration = [hours ? `${hours} ${hours === 1 ? 'ora' : 'ore'}` : '',
+    remainder ? `${remainder} ${remainder === 1 ? 'minuto' : 'minuti'}` : ''].filter(Boolean).join(' e ')
+  return `La prima linea riparte ${duration} prima`
+}
+
 export function comparisonSummary(traditional: Plan, proposed: Plan) {
   const timeChange = traditional.restart - proposed.restart
   const gap = Math.abs(timeChange)
@@ -11,7 +24,7 @@ export function comparisonSummary(traditional: Plan, proposed: Plan) {
   const valueChange = Math.round(traditional.loss) - Math.round(proposed.loss)
   const otherChanges = [
     traditional.full === proposed.full
-      ? `Ripristino completo in ${minutes(proposed.full)} con entrambi i piani.`
+      ? `Ripristino completo: ${minutes(proposed.full)} per entrambi i piani.`
       : `Ripristino completo: ${minutes(traditional.full)} con «${referencePlanLabel}», ${minutes(proposed.full)} con Restart Twin.`,
   ]
   if (traditional.lateOrders !== proposed.lateOrders) {

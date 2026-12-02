@@ -59,6 +59,13 @@ export default function Simulator({ guided }: { guided: boolean }) {
   const status = !plan ? 'Operatività nominale' : clock >= end ? 'Ripristino completato' : clock > 0 ? 'Ripristino in corso' : 'Interruzione simulata'
   const lineStates = lines.map(line => ({ ...line, state: statusAt(plan, line.id, clock) }))
   const lineCount = lineStates.filter(line => line.state === 'online').length
+  const producing = lineStates.filter(line => line.state === 'online').map(line => line.name)
+  const stopped = lineStates.filter(line => line.state === 'offline').length
+  const recovering = lines.length - lineCount - stopped
+  const producingNames = new Intl.ListFormat('it').format(producing)
+  const waitingFor = current.dependencies
+    .map(id => services.find(service => service.id === id))
+    .flatMap(service => service && statusAt(plan, service.id, clock) !== 'online' ? [service.name] : [])
   const serviceCount = services.filter(service => statusAt(plan, service.id, clock) === 'online').length
   const kpis = [
     { title: 'Linee operative', value: `${lineCount} / 3`, icon: Factory },
@@ -234,6 +241,11 @@ export default function Simulator({ guided }: { guided: boolean }) {
                 <h2 id="impact-title">2. Guarda cosa si ferma</h2>
                 {!activeScenario && <p>Prima del guasto, tutte le linee producono.</p>}
                 {activeScenario && <><p>{activeScenario.name}</p>
+                  <p className="impact-summary">
+                    <strong>{stopped === 0 ? 'Nessuna linea ferma.' : stopped === 1 ? '1 linea ferma.' : `${stopped} linee ferme.`}</strong>{' '}
+                    {recovering > 0 && `${recovering} ${recovering === 1 ? "linea" : "linee"} in ripristino. `}
+                    {producing.length === 0 ? 'Nessuna linea produce.' : producing.length === lines.length ? 'Tutte le linee producono.' : `${producingNames} ${producing.length === 1 ? 'produce' : 'producono'}.`}
+                  </p>
                   <ul className="line-states" id="impact-lines" aria-label="Stato delle linee">{lineStates.map(({ id, name, state }) => <li key={id} className={state}>
                     <span>{name}</span><strong>{state === 'online' ? 'Produce' : state === 'offline' ? 'Ferma' : 'In ripristino'}</strong>
                   </li>)}</ul>
@@ -245,7 +257,9 @@ export default function Simulator({ guided }: { guided: boolean }) {
                 <button className="text-link" aria-pressed={connections} onClick={() => setConnections(!connections)}><GitBranch size={15}/> Dipendenze</button>
                 {activeScenario && <button className="text-link" onClick={() => jump('ripristino')}><Clock3 size={15}/> Segui il ripristino</button>}
               </div>
-              {inspect && <div className="component-detail" aria-live="polite"><div><strong>{current.name}</strong><span className={`pill ${currentStatus}`}>{statusLabel[currentStatus]}</span></div><small>{'product' in current ? `${current.product} · Capacità ${current.rate} t/h` : current.description}</small>{current.dependencies.length > 0 && <small>Dipende da {current.dependencies.map(id => services.find(s => s.id === id)?.name.toLowerCase()).join(', ')}</small>}</div>}
+              {inspect && <div className="component-detail" aria-live="polite"><div><strong>{current.name}</strong><span className={`pill ${currentStatus}`}>{statusLabel[currentStatus]}</span></div><small>{'product' in current ? `${current.product} · Capacità ${current.rate} t/h` : current.description}</small>{'product' in current && currentStatus === 'offline' && waitingFor.length > 0
+                ? <small>In attesa di <strong>{new Intl.ListFormat('it').format(waitingFor)}</strong>.</small>
+                : current.dependencies.length > 0 && <small>Dipende da {current.dependencies.map(id => services.find(s => s.id === id)?.name.toLowerCase()).join(', ')}</small>}</div>}
             </article>
           </div>
           {activeScenario && <details className="sim-disclosure impact-indicators"><summary>Indicatori della fabbrica</summary>
@@ -254,18 +268,18 @@ export default function Simulator({ guided }: { guided: boolean }) {
         </section>
         {compared && runInput && <section id="confronto" tabIndex={-1} className="sim-section" aria-labelledby="comparison-title">
           <div className="sim-section-head"><h2 id="comparison-title">3. Confronta le ripartenze</h2><p>Stesso guasto e stesse risorse. I piani cambiano l’ordine degli interventi.</p></div>
-          <ComparisonSummary plans={compared} factory={runInput.factory}/>
+          <ComparisonSummary key={`${scenario}-${goal}`} plans={compared} factory={runInput.factory}/>
           <div className="result-settings">
             <GoalPicker goal={goal} onChange={value => { resetClock(); setSaveNotice(''); setGoal(value); setStrategy('optimized') }}/>
-            <details className="sim-disclosure"><summary>Tabella, grafico e metodo</summary>
-              <Comparison plans={compared} goal={goal} compact/>
-            </details>
-          </div>
             <div className="work-actions"><ReportButton input={runInput} goal={goal}/>
               <button className="button button-outline" onClick={() => { const result = saveDemoResult(runInput, goal); setSaveNotice(result === 'saved' ? 'Risultato salvato nello storico.' : result === 'existing' ? 'Questo risultato è già nello storico.' : 'Salvataggio locale non disponibile.') }}>Salva nello storico</button>
               <a className="button button-outline" href="#/storico">Apri lo storico</a>
               {saveNotice && <p role="status">{saveNotice}</p>}
             </div>
+            <details className="sim-disclosure"><summary>Tabella, grafico e metodo</summary>
+              <Comparison plans={compared} goal={goal} factory={runInput.factory} compact/>
+            </details>
+          </div>
         </section>}
         {plan && (
           <section id="ripristino" tabIndex={-1} className="panel timeline-panel sim-section">

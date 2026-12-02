@@ -3,6 +3,7 @@ import { factoryRate, lines } from '../simulation/data'
 import { capacityAt, decimal, minutes, outcome, rateAt, referencePlanLabel, evaluatedPlanDescription } from '../simulation/engine'
 import type { Goal, Plan, Strategy } from '../simulation/engine'
 import { FirstRestartDecision } from './FirstRestartDecision'
+import { RecoveryComparison } from './RecoveryComparison'
 import type { Factory } from '../simulation/model'
 import { comparisonSummary, estimatedValue, firstRestart } from './comparisonSummary'
 
@@ -33,23 +34,25 @@ function ProductionChart({ plans, factory }: { plans: Compared; factory?: Factor
   </figure>
 }
 
-export function ComparisonSummary({ plans, factory }: { plans: Compared; factory?: Factory }) {
+export function ComparisonSummary({ plans, factory }: { plans: Compared; factory: Factory }) {
   const summary = comparisonSummary(plans.traditional, plans.optimized)
   return <div className="comparison-summary" data-tutorial="summary">
-    <div className="summary-panels">
-      {[
-        { ...summary.restart, title: 'Quando riparte la prima linea?' },
-        { ...summary.value, title: 'Quanto cambia il valore stimato della produzione mancata?' },
-      ].map(({ title, traditional, proposed, change, trend }) =>
-        <section className="summary-panel" key={title}>
-          <h3>{title}</h3>
-          <dl><div><dt>{referencePlanLabel}</dt><dd>{traditional}</dd></div><div><dt>Restart Twin</dt><dd>{proposed}</dd></div></dl>
-          <p className={`summary-change ${trend}`}>{change}</p>
-        </section>
-      )}
-    </div>
-    <ul className="summary-secondary">{summary.otherChanges.map(change => <li key={change}>{change}</li>)}</ul>
-    {factory && <FirstRestartDecision reference={plans.traditional} selected={plans.optimized} factory={factory}/>}
+    <FirstRestartDecision reference={plans.traditional} selected={plans.optimized} factory={factory}>
+      <RecoveryComparison reference={plans.traditional} selected={plans.optimized} factory={factory}/>
+      <p className="summary-completion">{summary.otherChanges[0]}</p>
+      <div className="summary-panels">
+        {[
+          { ...summary.restart, title: 'Prima ripartenza', subtitle: 'Tempo dal guasto' },
+          { ...summary.value, title: 'Produzione mancata stimata', subtitle: 'Valore in euro nelle prime 12 ore' },
+        ].map(({ title, subtitle, traditional, proposed, change, trend }) =>
+          <section className="summary-panel" key={title}>
+            <header><h4>{title}</h4><p>{subtitle}</p></header>
+            <dl><div><dt>{referencePlanLabel}</dt><dd>{traditional}</dd></div><div><dt>Restart Twin</dt><dd>{proposed}</dd></div></dl>
+            <p className={`summary-change ${trend}`}>{change}</p>
+          </section>
+        )}
+      </div>
+    </FirstRestartDecision>
   </div>
 }
 
