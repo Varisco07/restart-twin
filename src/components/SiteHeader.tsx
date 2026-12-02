@@ -31,8 +31,8 @@ export function SiteHeader({ page, language = 'it', onLanguageChange }: Props) {
       </nav>
       <div className="nav-actions">
         {onLanguageChange && <LanguageMenu language={language} onChange={onLanguageChange}/>}
-        <ThemeToggle language={language}/>
         <button type="button" className="icon-button menu-button" aria-expanded={menu} aria-controls="site-navigation" aria-label="Menu" onClick={() => setMenu(!menu)}><Menu size={21}/></button>
+        <ThemeToggle language={language}/>
       </div>
     </div>
   </header>

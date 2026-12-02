@@ -218,9 +218,9 @@ export default function Simulator({ guided }: { guided: boolean }) {
         <span className="sim-title">Restart Twin <span>/</span> Simulatore</span>
         <span className="sr-only" role="status">{status}</span>
         <button ref={tutorialButton} className="button button-outline tutorial-launch" onClick={startTutorial}><BookOpen size={15}/> Tutorial</button>
-      <ThemeToggle/>
         <button className="icon-button reset-icon" aria-label="Riavvia simulazione" title="Riavvia simulazione" onClick={reset}><RotateCcw size={17}/></button>
         <button className="icon-button" aria-label={fullscreen || presentation ? 'Esci da schermo intero' : 'Schermo intero'} title="Modalità presentazione" onClick={() => void toggleFullscreen()}>{fullscreen || presentation ? <Minimize size={17}/> : <Maximize size={17}/>}</button>
+        <ThemeToggle/>
       </header>
       <main className="sim-content page-enter">
         <section id="panoramica" tabIndex={-1} className="overview">
