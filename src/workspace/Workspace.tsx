@@ -1,3 +1,4 @@
+import { ThemeToggle } from '../components/ThemeToggle'
 import { Brand } from '../components/Brand'
 import { SiteFooter } from '../components/SiteFooter'
 import type { ReactNode } from 'react'
@@ -9,6 +10,7 @@ export function Workspace({ title, subtitle, children }: { title: string; subtit
   return <div className="site workspace page-enter">
     <header className="site-header"><div className="site-width workspace-nav">
       <Brand/>
+      <ThemeToggle/>
       <nav aria-label="Strumenti Restart Twin">
         <a href="#/simulatore" aria-current={page === 'simulatore' ? 'page' : undefined}>Simula</a>
         <a href="#/builder" aria-current={page === 'builder' ? 'page' : undefined}>Crea</a>

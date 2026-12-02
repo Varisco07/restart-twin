@@ -1,0 +1,31 @@
+const english: Record<string, string> = {
+  'Vai al contenuto': 'Skip to content',
+  'Navigazione principale': 'Main navigation',
+  'Come funziona': 'How it works',
+  'Crea un’azienda': 'Build a factory',
+  'Storico': 'History',
+  'Simula un guasto': 'Simulate a factory',
+  'in fabbrica.': 'outage.',
+  'Confronta due modi di ripartire e scopri quale linea conviene riavviare per prima.': 'Compare two recovery plans and find out which production line should restart first.',
+  'Demo Cartiera Aurora': 'Aurora Paper Mill demo',
+  'Prova la demo guidata': 'Try the guided demo',
+  'Apri il simulatore': 'Open the simulator',
+  'Veduta della Cartiera Aurora con tre linee di lavorazione': 'View of Aurora Paper Mill with three production lines',
+  'Fabbrica virtuale': 'Virtual factory',
+  'Dal guasto alla ripartenza': 'From outage to recovery',
+  'Scegli un guasto': 'Choose an outage',
+  'Prova cosa succede quando la rete o un servizio della fabbrica smette di funzionare.': 'See what happens when the factory network or an IT service goes offline.',
+  'Guarda cosa si ferma': 'See what stops',
+  'La mappa mostra quali linee si fermano e quali continuano a produrre.': 'The map shows which lines stop and which keep producing.',
+  'Confronta le ripartenze': 'Compare recovery plans',
+  'Scopri quando torna a produrre la prima linea e quanto vale la produzione mancata.': 'See when the first line restarts and the estimated value of lost production.',
+  'Come entra in gioco il modello': 'How the model works',
+  'Restart Twin usa una fabbrica virtuale per rappresentare le dipendenze: per ripartire, ogni linea deve riavviare l’impianto e avere a disposizione i servizi che le servono. Cambiando l’ordine degli interventi può cambiare anche la produzione nelle ore successive.': 'Restart Twin models how a factory’s production lines depend on equipment and IT services. The order of recovery can change how much the factory produces in the following hours.',
+  'Scopri il modello nell’Academy': 'Explore the model in the Academy',
+  'Il progetto per l’Innovation Week': 'The Innovation Week project',
+  'Il team Restart Twin ha sviluppato il progetto per presentarlo a WeAreProject. La demo si svolge nella Cartiera Aurora e usa dati di esempio.': 'The Restart Twin team developed this project to present to WeAreProject. The Aurora Paper Mill demo uses synthetic data.',
+  'Presentazione Innovation Week': 'Innovation Week presentation',
+}
+export function homeEnglish(text: string) {
+  return english[text] ?? text
+}

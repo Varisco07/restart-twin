@@ -1,3 +1,4 @@
+import { ThemeToggle } from './ThemeToggle'
 import { Activity, ArrowLeft, BookOpen, ChartNoAxesCombined, ChevronDown, Clock3, Factory, GitBranch, LayoutDashboard, Maximize, Minimize, Pause, Play, RotateCcw, Server, SlidersHorizontal, Zap } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { defaults, lines, scenarios, services } from '../simulation/data'
@@ -217,6 +218,7 @@ export default function Simulator({ guided }: { guided: boolean }) {
         <span className="sim-title">Restart Twin <span>/</span> Simulatore</span>
         <span className="sr-only" role="status">{status}</span>
         <button ref={tutorialButton} className="button button-outline tutorial-launch" onClick={startTutorial}><BookOpen size={15}/> Tutorial</button>
+      <ThemeToggle/>
         <button className="icon-button reset-icon" aria-label="Riavvia simulazione" title="Riavvia simulazione" onClick={reset}><RotateCcw size={17}/></button>
         <button className="icon-button" aria-label={fullscreen || presentation ? 'Esci da schermo intero' : 'Schermo intero'} title="Modalità presentazione" onClick={() => void toggleFullscreen()}>{fullscreen || presentation ? <Minimize size={17}/> : <Maximize size={17}/>}</button>
       </header>

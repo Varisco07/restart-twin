@@ -1,3 +1,4 @@
+import { ThemeToggle } from '../components/ThemeToggle'
 import { BookOpen, Check, CirclePlay, GraduationCap, Map } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { asset, Brand } from '../components/Brand'
@@ -35,6 +36,7 @@ export default function Academy({ moduleId }: { moduleId: string }) {
   return <div className="site academy page-enter">
     <header className="site-header"><div className="site-width nav-wrap academy-nav">
       <Brand/>
+      <ThemeToggle/>
       <div className="academy-actions academy-header-actions"><a className="text-link" href="#/challenge">Challenge Mode</a><a className="button button-nav" href="#/simulatore"><CirclePlay size={17}/> Apri simulatore</a></div>
     </div></header>
     <main>

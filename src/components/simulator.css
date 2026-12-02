@@ -1,4 +1,4 @@
-.sim-shell { --sidebar: 213px; background: #101520; min-height: 100vh; display: grid; grid-template-columns: var(--sidebar) minmax(0,1fr); }
+.sim-shell { --sidebar: 213px; background: var(--sim-background, #101520); min-height: 100vh; display: grid; grid-template-columns: var(--sidebar) minmax(0,1fr); }
 .sidebar { position: sticky; top: 0; height: calc(100dvh - 34px); display: flex; flex-direction: column; padding: 21px 13px 14px; gap: 35px; background: #131a27; border-right: 1px solid #28344a; }
 .sidebar .brand { align-self: center; }
 .sidebar .brand img { width: 34px; }

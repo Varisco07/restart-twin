@@ -24,7 +24,9 @@
 .home-context .button { white-space: normal; text-align: center; }
 .restart-home .team-section { padding-block: clamp(32px, 5vw, 62px); }
 .restart-home .team-list { margin-top: 18px; }
-@media (min-width: 761px) { .restart-home .nav-actions { display: none; } }
+.restart-home .nav-actions { gap: .4rem; }
+.home-language { width: auto; min-height: 40px; padding-inline: .5rem; }
+.restart-home .hero-copy .home-language-note { font-size: .85rem; margin-top: .55rem; }
 @media (max-width: 760px) {
   .restart-home .hero-inner { grid-template-columns: minmax(0,1fr); min-height: auto; }
   .restart-home .hero-copy { padding-block: 34px 3px; }
