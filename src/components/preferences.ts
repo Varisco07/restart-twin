@@ -1,3 +1,5 @@
+import { useSyncExternalStore } from 'react'
+
 export type Language = 'it' | 'en'
 export type Theme = 'dark' | 'light'
 
@@ -18,3 +20,12 @@ export function storePreference(key: string, value: string) {
 }
 
 export const themeChangeEvent = 'restart-twin:theme-change'
+
+function subscribeToTheme(onChange: () => void) {
+  window.addEventListener(themeChangeEvent, onChange)
+  return () => window.removeEventListener(themeChangeEvent, onChange)
+}
+
+export function useLightTheme() {
+  return useSyncExternalStore(subscribeToTheme, () => document.documentElement.dataset.theme === 'light', () => false)
+}
