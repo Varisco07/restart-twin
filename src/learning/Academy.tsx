@@ -33,9 +33,9 @@ export default function Academy({ moduleId }: { moduleId: string }) {
     saveProgress(academyProgressKey, updated)
   }
 
-  return <div className="site academy page-enter">
+  return <div className="site academy">
     <SiteHeader page="academy"/>
-    <main>
+    <main className="page-enter">
       <section className="academy-hero">
         <div className="site-width academy-hero-inner">
           <div>

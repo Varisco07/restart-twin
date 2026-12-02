@@ -206,7 +206,7 @@ export default function Simulator({ guided }: { guided: boolean }) {
     }
   }
 
-  return <div ref={root} className={presentation ? 'sim-shell page-enter presentation-mode' : 'sim-shell page-enter'}>
+  return <div ref={root} className={presentation ? 'sim-shell presentation-mode' : 'sim-shell'}>
     <a className="skip" href="#panoramica" onClick={event => { event.preventDefault(); jump('panoramica') }}>Vai al simulatore</a>
     <aside className="sidebar">
       <Brand/>
@@ -222,7 +222,7 @@ export default function Simulator({ guided }: { guided: boolean }) {
         <button className="icon-button reset-icon" aria-label="Riavvia simulazione" title="Riavvia simulazione" onClick={reset}><RotateCcw size={17}/></button>
         <button className="icon-button" aria-label={fullscreen || presentation ? 'Esci da schermo intero' : 'Schermo intero'} title="Modalità presentazione" onClick={() => void toggleFullscreen()}>{fullscreen || presentation ? <Minimize size={17}/> : <Maximize size={17}/>}</button>
       </header>
-      <main className="sim-content">
+      <main className="sim-content page-enter">
         <section id="panoramica" tabIndex={-1} className="overview">
           <div className="overview-heading">
             <div><h1>Cartiera Aurora</h1><p>Prova un guasto su una fabbrica virtuale.</p></div>

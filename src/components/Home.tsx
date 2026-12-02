@@ -18,13 +18,13 @@ export function Home() {
     try { return readPreference(window.localStorage, languageKey, ['it', 'en'], 'it') } catch { return 'it' }
   })
   const translate = (text: string) => language === 'en' ? homeEnglish(text) : text
-  return <div className="site restart-home page-enter" lang={language}>
+  return <div className="site restart-home" lang={language}>
     <a className="skip" href="#contenuto">{translate('Vai al contenuto')}</a>
     <SiteHeader language={language} onLanguageChange={option => {
       setLanguage(option)
       storePreference(languageKey, option)
     }}/>
-    <main id="contenuto">
+    <main id="contenuto" className="page-enter">
       <section className="hero">
         <div className="site-width hero-inner">
           <div className="hero-copy">
