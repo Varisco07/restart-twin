@@ -1,3 +1,4 @@
+import { LanguageMenu } from './LanguageMenu'
 import { AuroraImage } from './AuroraImage'
 import { Activity, BookOpen, CirclePlay, GitBranch, Menu, Workflow } from 'lucide-react'
 import { useState } from 'react'
@@ -33,12 +34,10 @@ export function Home() {
         </nav>
         <div className="nav-actions preferences">
           <ThemeToggle language={language}/>
-          <div className="home-language" role="group" aria-label={language === 'en' ? 'Home language' : 'Lingua della home'}>
-            {(['it', 'en'] as const).map(option => <button key={option} type="button" lang={option} aria-label={option === 'it' ? 'Italiano' : 'English'} aria-pressed={language === option} onClick={() => {
-              setLanguage(option)
-              storePreference(languageKey, option)
-            }}>{option.toUpperCase()}</button>)}
-          </div>
+          <LanguageMenu language={language} onChange={option => {
+            setLanguage(option)
+            storePreference(languageKey, option)
+          }}/>
           <button className="icon-button menu-button" aria-expanded={menu} aria-controls="site-navigation" aria-label="Menu" onClick={() => setMenu(!menu)}><Menu size={21}/></button>
         </div>
       </div>

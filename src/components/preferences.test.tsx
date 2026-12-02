@@ -9,8 +9,9 @@ describe('Preferenze della home', () => {
   it('mantiene entrambi i controlli nella navigazione pubblica', () => {
     const html = renderToStaticMarkup(createElement(Home))
     expect(html).toMatch(/<header[\s\S]*Alterna tema chiaro e scuro[\s\S]*Lingua della home[\s\S]*<\/header>/)
-    expect(html).toMatch(/aria-label="Italiano" aria-pressed="true"/)
-    expect(html).toMatch(/aria-label="English" aria-pressed="false"/)
+    expect(html).toMatch(/lang="it" aria-pressed="true"/)
+    expect(html).toMatch(/lang="en" aria-pressed="false"/)
+    expect(html).toContain('aria-label="Lingua della home: Italiano" aria-expanded="false"')
     expect(homeEnglish('Prova la demo guidata')).toBe('Try the guided demo')
   })
 
