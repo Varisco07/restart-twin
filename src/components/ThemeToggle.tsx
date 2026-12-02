@@ -2,11 +2,21 @@ import { Moon, Sun } from 'lucide-react'
 import { storePreference, themeChangeEvent, themeKey, useLightTheme } from './preferences'
 import type { Language, Theme } from './preferences'
 
+let themeRestoreFrame = 0
+
 function applyTheme(theme: Theme) {
-  document.documentElement.dataset.theme = theme
+  const root = document.documentElement
+  cancelAnimationFrame(themeRestoreFrame)
+  root.classList.add('theme-switching')
+  root.dataset.theme = theme
   const themeColor = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')
   if (themeColor) themeColor.content = theme === 'light' ? '#f3f6fb' : '#101216'
   window.dispatchEvent(new Event(themeChangeEvent))
+
+  // Paint the new palette before restoring transitions, including on rapid toggles.
+  themeRestoreFrame = requestAnimationFrame(() => {
+    themeRestoreFrame = requestAnimationFrame(() => root.classList.remove('theme-switching'))
+  })
 }
 
 export function ThemeToggle({ language = 'it' }: { language?: Language }) {

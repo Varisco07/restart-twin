@@ -205,3 +205,9 @@ h1, h2, h3 { font-family: var(--display); margin: 0; font-weight: 620; letter-sp
   .site-header .brand { justify-self: start; }
   .site-header .nav-actions { justify-self: end; }
 }
+
+.theme-switching *,
+.theme-switching *::before,
+.theme-switching *::after {
+  transition: none !important;
+}
