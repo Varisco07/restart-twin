@@ -30,8 +30,8 @@ export function SiteHeader({ page, language = 'it', onLanguageChange }: Props) {
         {links.map(({ href, label }) => <a key={href} href={href} aria-current={page && href === `#/${page}` ? 'page' : undefined} onClick={() => setMenu(false)}>{translate(label)}</a>)}
       </nav>
       <div className="nav-actions">
-        <ThemeToggle language={language}/>
         {onLanguageChange && <LanguageMenu language={language} onChange={onLanguageChange}/>}
+        <ThemeToggle language={language}/>
         <button type="button" className="icon-button menu-button" aria-expanded={menu} aria-controls="site-navigation" aria-label="Menu" onClick={() => setMenu(!menu)}><Menu size={21}/></button>
       </div>
     </div>

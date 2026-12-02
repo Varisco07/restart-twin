@@ -1,17 +1,17 @@
-import { StrictMode, lazy, Suspense, useEffect, useState } from 'react'
+import { StrictMode, useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import './styles.css'
 import './themes.css'
 import { Home } from './components/Home'
 
-const Simulator = lazy(() => import('./components/Simulator'))
-const Academy = lazy(() => import('./learning/Academy'))
-
-const Builder = lazy(() => import('./workspace/Builder'))
-const Challenge = lazy(() => import('./workspace/Challenge'))
-const History = lazy(() => import('./workspace/History'))
-const Presentation = lazy(() => import('./workspace/Presentation'))
-const Credits = lazy(() => import('./components/Credits'))
+import Simulator from './components/Simulator'
+import Academy from './learning/Academy'
+import Builder from './workspace/Builder'
+import Challenge from './workspace/Challenge'
+import History from './workspace/History'
+import Presentation from './workspace/Presentation'
+import Credits from './components/Credits'
+import { PageRecovery } from './components/PageRecovery'
 
 function App() {
   const [hash, setHash] = useState(location.hash)
@@ -32,16 +32,16 @@ function App() {
     }
   }, [page, hash, detail])
 
-  if (page === 'home') return <Home/>
-  return <Suspense fallback={<div className="loading" role="status">Caricamento…</div>}>
-    {page === 'academy' && <Academy moduleId={detail ?? ''}/>}
-    {page === 'simulatore' && <Simulator guided={detail === 'tutorial'}/>}
-    {page === 'builder' && <Builder key={hash} from={detail}/>}
-    {page === 'challenge' && <Challenge/>}
-    {page === 'storico' && <History runId={detail}/>}
-    {page === 'presentazione' && <Presentation slide={detail}/>}
-    {page === 'crediti' && <Credits/>}
-  </Suspense>
+  switch (page) {
+    case 'academy': return <Academy moduleId={detail ?? ''}/>
+    case 'simulatore': return <Simulator guided={detail === 'tutorial'}/>
+    case 'builder': return <Builder key={hash} from={detail}/>
+    case 'challenge': return <Challenge/>
+    case 'storico': return <History runId={detail}/>
+    case 'presentazione': return <Presentation slide={detail}/>
+    case 'crediti': return <Credits/>
+    default: return <Home/>
+  }
 }
 
-createRoot(document.getElementById('root')!).render(<StrictMode><App /></StrictMode>)
+createRoot(document.getElementById('root')!).render(<StrictMode><PageRecovery><App/></PageRecovery></StrictMode>)
