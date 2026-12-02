@@ -30,8 +30,13 @@ export function FirstRestartDecision({ reference, selected, factory }: { referen
   const earlier = candidate && previous && candidate.start < previous.start
   const requirements = candidate ? decision.selectedPrerequisites.filter(step => candidate.dependencies.includes(step.id)) : []
   const firstNames = (steps: Step[]) => steps.map(step => step.name).join(', ')
-  return <section className="first-restart-decision" aria-label="Perché questa linea riparte prima?">
-    <h3>Perché questa linea riparte prima?</h3>
+  const title = !decision.referenceFirst.length && !decision.selectedFirst.length
+    ? 'Cosa succede alla produzione?'
+    : firstChange > 0 ? 'Perché questa linea riparte prima?'
+    : firstChange === 0 ? 'Quando riparte la prima linea?'
+    : 'Come cambia la prima ripartenza?'
+  return <section className="first-restart-decision" aria-label={title}>
+    <h3>{title}</h3>
     {!candidate ? <p>Nessuna linea si ferma in questo scenario. Gli interventi ripristinano i componenti coinvolti mentre la produzione continua.</p> : <>
       <p className="restart-explanation">
         {earlier ? <><strong>{selectedPlanLabel} inizia a ripristinare {candidate.name} a {minutes(candidate.start)} dal guasto.</strong>{' '}

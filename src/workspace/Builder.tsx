@@ -4,7 +4,7 @@ import { validateFactory, validateRun } from '../simulation/model'
 import type { RunInput } from '../simulation/model'
 import { AssetEditor } from './AssetEditor'
 import { RunResult } from './RunResult'
-import { invalidStorageMessage, readFactories, readRuns, recordId, saveFactory, saveRun } from './storage'
+import { invalidStorageMessage, readFactories, readRuns, recordId, saveFactory } from './storage'
 import { factoryFrom, templates } from './templates'
 import { Workspace } from './Workspace'
 
@@ -19,7 +19,7 @@ export default function Builder({ from }: { from?: string }) {
   const [eventName, setEventName] = useState(previous.current?.input.event.name ?? 'Interruzione simulata')
   const [duration, setDuration] = useState(previous.current?.input.durationPercent ?? 100)
   const [notice, setNotice] = useState('')
-  const [result, setResult] = useState<{ input: RunInput; id?: string }>()
+  const [result, setResult] = useState<RunInput>()
   const ref = useRef<HTMLHeadingElement>(null)
   const problem = validateFactory(factory)
   function go(value: number) {
@@ -38,10 +38,8 @@ export default function Builder({ from }: { from?: string }) {
     const input = { factory, durationPercent: duration, event: { name: eventName.trim() || 'Interruzione simulata', failed: ids, description: `Il fermo interessa ${factory.assets.filter(item => ids.includes(item.id)).map(item => item.name).join(', ')}.` } }
     const error = validateRun(input)
     if (error) return setNotice(error)
-    const item = saveRun(input, 'economic')
-    setResult({ input, id: item?.id })
+    setResult(input)
     go(3)
-    if (!item) setNotice('La simulazione funziona, ma il browser non ha salvato lo storico.')
   }
   const headings = ['Scegli un punto di partenza', 'Componi la tua azienda', 'Scegli cosa si ferma', 'Leggi i risultati']
   return <Workspace title="Factory Builder" subtitle="Crea un’azienda virtuale in tre passaggi. I dati restano in questo browser.">
@@ -76,6 +74,6 @@ export default function Builder({ from }: { from?: string }) {
         {step === 2 && <button className="button button-primary" onClick={launch}><Play size={17}/> Simula la mia azienda</button>}
       </div>}
     </div>
-    {step === 3 && result && <RunResult key={result.id ?? 'draft'} input={result.input} runId={result.id}/>}
+    {step === 3 && result && <RunResult input={result}/>}
   </Workspace>
 }

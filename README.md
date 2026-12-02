@@ -133,3 +133,11 @@ npm run lint
 npm test
 npm run build
 ```
+
+## Release Firebase Hosting
+
+Usa un checkout pulito di un commit raggiungibile su GitHub e avvia dalla root `npm ci` e `npm run build`. La build genera `dist/version.json` con lo SHA completo e lo stato `dirty`. Pubblica solo se lo SHA è presente e `dirty` è `false`. Le build da un archivio senza metadati Git riportano valori nulli.
+
+1. Comprimi la cartella `dist/` in uno ZIP. Estrai lo ZIP in una cartella temporanea e confronta l'intera cartella estratta con la `dist/` originale (per esempio con `diff -qr dist /percorso/estratto/dist`).
+2. Per il rilascio, usa dalla root `firebase deploy --only hosting --project <ID-progetto>`. Il file `firebase.json` usa la stessa `dist/`. Esegui lo ZIP e il deploy senza ricompilare tra i due passaggi.
+3. Dopo il deploy verifica che `/version.json` corrisponda al file nello ZIP. Confronta anche `index.html` e i file JS e CSS di ingresso richiamati dalla pagina. L'artefatto per Hosting deve contenere solo i file generati in `dist/`.
