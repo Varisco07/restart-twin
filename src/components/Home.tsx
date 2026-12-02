@@ -1,11 +1,9 @@
-import { LanguageMenu } from './LanguageMenu'
 import { AuroraImage } from './AuroraImage'
-import { Activity, BookOpen, CirclePlay, GitBranch, Menu, Workflow } from 'lucide-react'
+import { Activity, BookOpen, CirclePlay, GitBranch, Workflow } from 'lucide-react'
 import { useState } from 'react'
-import { Brand } from './Brand'
+import { SiteHeader } from './SiteHeader'
 import { SiteFooter } from './SiteFooter'
 import './home.css'
-import { ThemeToggle } from './ThemeToggle'
 import { languageKey, readPreference, storePreference } from './preferences'
 import type { Language } from './preferences'
 import { homeEnglish } from './homeEnglish'
@@ -20,28 +18,12 @@ export function Home() {
     try { return readPreference(window.localStorage, languageKey, ['it', 'en'], 'it') } catch { return 'it' }
   })
   const translate = (text: string) => language === 'en' ? homeEnglish(text) : text
-  const [menu, setMenu] = useState(false)
   return <div className="site restart-home page-enter" lang={language}>
     <a className="skip" href="#contenuto">{translate('Vai al contenuto')}</a>
-    <header className="site-header">
-      <div className="site-width nav-wrap">
-        <Brand/>
-        <nav aria-label={translate('Navigazione principale')} className={menu ? 'site-nav is-open' : 'site-nav'} id="site-navigation">
-          <a href="#prodotto" onClick={() => setMenu(false)}>{translate('Come funziona')}</a>
-          <a href="#/builder" onClick={() => setMenu(false)}>{translate('Crea un’azienda')}</a>
-          <a href="#/academy" onClick={() => setMenu(false)}>Academy</a>
-          <a href="#/storico" onClick={() => setMenu(false)}>{translate('Storico')}</a>
-        </nav>
-        <div className="nav-actions preferences">
-          <ThemeToggle language={language}/>
-          <LanguageMenu language={language} onChange={option => {
-            setLanguage(option)
-            storePreference(languageKey, option)
-          }}/>
-          <button className="icon-button menu-button" aria-expanded={menu} aria-controls="site-navigation" aria-label="Menu" onClick={() => setMenu(!menu)}><Menu size={21}/></button>
-        </div>
-      </div>
-    </header>
+    <SiteHeader language={language} onLanguageChange={option => {
+      setLanguage(option)
+      storePreference(languageKey, option)
+    }}/>
     <main id="contenuto">
       <section className="hero">
         <div className="site-width hero-inner">

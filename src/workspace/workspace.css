@@ -1,7 +1,3 @@
-.workspace-nav { min-height: 68px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
-.workspace-nav nav { display: flex; gap: clamp(7px,2vw,22px); align-items: center; }
-.workspace-nav nav a { color: #bdc9db; font-size: .88rem; padding: 6px 2px; }
-.workspace-nav nav a:hover,.workspace-nav nav a[aria-current] { color: #9bc3ff; }
 .workspace-main { display: grid; gap: 17px; padding-block: clamp(27px,5vw,60px) 60px; min-height: 73vh; }
 .workspace-title h1 { font-size: clamp(2.1rem,5vw,4.15rem); }
 .workspace-title p { margin-top: 8px; max-width: 62ch; }
@@ -99,14 +95,13 @@
 @media(max-width: 640px) {
   .editor-split,.challenge-grid,.presentation-cover,.asset-status-list { grid-template-columns: 1fr; }
   .asset-list { grid-template-columns: repeat(2,minmax(0,1fr)); }
-  .workspace-nav { flex-wrap: wrap; gap: 0 8px; padding-block: 7px; }
   .workspace-steps { gap: 5px; }
   .workspace-steps li { font-size: .72rem; }
   .workspace-steps li span { width: 20px; height: 20px; }
   .workspace-steps li + li::before { display: none; }
   .history-table,.challenge-table { font-size: .76rem; }
 }
-@media(max-width: 390px) { .workspace-nav nav { gap: 8px; } .workspace-nav nav a { font-size: .77rem; } .work-checks { grid-template-columns: 1fr; } }
+@media(max-width: 390px) { .work-checks { grid-template-columns: 1fr; } }
 
 .builder-options, .builder-flow .sim-disclosure > label { margin: .65rem; }
 .asset-fields .sim-disclosure > :not(summary) { margin: .6rem; }

@@ -1,8 +1,7 @@
 import { AuroraImage } from '../components/AuroraImage'
-import { ThemeToggle } from '../components/ThemeToggle'
 import { BookOpen, Check, CirclePlay, GraduationCap, Map } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
-import { Brand } from '../components/Brand'
+import { SiteHeader } from '../components/SiteHeader'
 import { SiteFooter } from '../components/SiteFooter'
 import { academyProgress, academyProgressKey, modules } from './modules'
 import type { ModuleId } from './modules'
@@ -35,11 +34,7 @@ export default function Academy({ moduleId }: { moduleId: string }) {
   }
 
   return <div className="site academy page-enter">
-    <header className="site-header"><div className="site-width nav-wrap academy-nav">
-      <Brand/>
-      <ThemeToggle/>
-      <div className="academy-actions academy-header-actions"><a className="text-link" href="#/challenge">Challenge Mode</a><a className="button button-nav" href="#/simulatore"><CirclePlay size={17}/> Apri simulatore</a></div>
-    </div></header>
+    <SiteHeader page="academy"/>
     <main>
       <section className="academy-hero">
         <div className="site-width academy-hero-inner">
@@ -47,7 +42,7 @@ export default function Academy({ moduleId }: { moduleId: string }) {
             <span className="eyebrow section-label"><GraduationCap size={18}/> RESTART TWIN ACADEMY</span>
             <h1>Capire il fermo.<br/><em>Preparare la ripresa.</em></h1>
             <p>Esplora il gemello digitale della Cartiera Aurora e scopri come le scelte di ripristino cambiano la produzione.</p>
-            <div className="academy-actions"><a className="button button-primary" href={`#/academy/${(modules.find(item => !completed.includes(item.id)) ?? modules[0]).id}`}><BookOpen size={17}/> {completed.length && completed.length < modules.length ? 'Riprendi il percorso' : 'Esplora i moduli'}</a><a className="text-link" href="#/academy/cartiera-aurora"><Map size={16}/> Esplora Cartiera Aurora</a></div>
+            <div className="academy-actions"><a className="button button-primary" href={`#/academy/${(modules.find(item => !completed.includes(item.id)) ?? modules[0]).id}`}><BookOpen size={17}/> {completed.length && completed.length < modules.length ? 'Riprendi il percorso' : 'Esplora i moduli'}</a><a className="text-link" href="#/academy/cartiera-aurora"><Map size={16}/> Esplora Cartiera Aurora</a><a className="text-link" href="#/challenge">Challenge Mode</a><a className="text-link" href="#/simulatore"><CirclePlay size={17}/> Apri simulatore</a></div>
           </div>
           <figure className="academy-hero-figure"><AuroraImage alt="Illustrazione della Cartiera Aurora"/><figcaption><span className="signal-dot"/> Cartiera Aurora · Ambiente sintetico</figcaption></figure>
         </div>

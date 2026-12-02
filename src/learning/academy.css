@@ -89,7 +89,5 @@
   .academy-lesson { scroll-margin-top: 76px; }
   .story-caption { align-items: start; flex-direction: column; }
 }
-@media (max-width: 430px) { .twin-figure { grid-template-columns: 1fr; } .academy-nav .button { padding-inline: 8px; } .academy-nav { gap: 7px; } }
+@media (max-width: 430px) { .twin-figure { grid-template-columns: 1fr; } }
 .lesson-footer button[aria-disabled="true"] { color: #83e4d1; border-color: #295a54; background: #12322f; cursor: default; }
-.academy-header-actions { margin-top: 0; justify-content: flex-end; gap: 8px 13px; }
-@media(max-width: 460px) { .academy-header-actions .text-link { font-size: .76rem; } }

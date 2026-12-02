@@ -24,8 +24,8 @@
 [data-theme="light"] :is(.site, .site-header, .site-footer, .sim-header, .sidebar, .sim-footer, .panel, .home-context, .home-process li) { --site-border: var(--light-border); border-color: var(--light-border); }
 [data-theme="light"] :is(.site-header, .site-footer, .sim-header, .sidebar, .sim-footer, .panel, .site-nav.is-open) { background: var(--panel); }
 [data-theme="light"] .restart-home .hero { background: radial-gradient(ellipse at 74% 48%, #cbdcf1, #f3f6fb 70%); border-color: var(--light-border); }
-[data-theme="light"] :is(.restart-home .hero h1 em, .brand strong, .text-link, .section-label, .home-process svg, .site-nav a:hover, .workspace-nav nav a:hover) { color: var(--light-link); }
-[data-theme="light"] :is(.site-nav a, .workspace-nav nav a, .sim-title, .sim-footer, .side-link, .stat > span, .map-legend, .restart-home .hero-copy .demo-subtitle) { color: var(--muted); }
+[data-theme="light"] :is(.restart-home .hero h1 em, .brand strong, .text-link, .section-label, .home-process svg, .site-nav a:hover, .site-nav a[aria-current="page"]) { color: var(--light-link); }
+[data-theme="light"] :is(.site-nav a, .sim-title, .sim-footer, .side-link, .stat > span, .map-legend, .restart-home .hero-copy .demo-subtitle) { color: var(--muted); }
 [data-theme="light"] :is(.button-outline, .button-nav, .button-quiet, .icon-button, select, .work-panel input:not([type]), .work-panel input:is([type="number"], [type="text"]), .work-panel select, .goal-picker select) { color: var(--ink); background: var(--panel); border-color: var(--light-border); }
 [data-theme="light"] :is(.button-outline:hover, .button-nav:hover, .icon-button:hover, .side-link.selected, .side-link:hover, .button-outline[aria-pressed="true"], .recovery-checkpoints button[aria-pressed="true"]) { color: var(--ink); background: #dce8f9; border-color: #708db5; }
 [data-theme="light"] :is(.home-context, .scenario-note, .sim-disclosure, .first-restart-decision, .summary-panel, .recovery-plan, .restart-plan) { background: var(--light-tint); color: var(--ink); border-color: var(--light-border); }
@@ -92,7 +92,7 @@
 [data-theme="light"] :is(.academy-rail a:hover, .academy-rail a[aria-current], .template-grid button:hover, .asset-list button:hover, .asset-list button[aria-pressed="true"], .segmented button:hover, .segmented button[aria-pressed="true"], .story-steps button:hover, .story-steps button[aria-pressed="true"]) {
   background: var(--light-selected); color: var(--ink); border-color: #708db5;
 }
-[data-theme="light"] :is(.academy-hero h1 em, .academy-rail svg, .academy-progress span, .lab svg, .story-steps span, .preparation summary, .template-grid svg, .workspace-nav nav a[aria-current]) { color: var(--light-link); }
+[data-theme="light"] :is(.academy-hero h1 em, .academy-rail svg, .academy-progress span, .lab svg, .story-steps span, .preparation summary, .template-grid svg) { color: var(--light-link); }
 [data-theme="light"] :is(.academy-rail svg:last-child, .twin-graph span:last-child, .score, .presentation-economics > strong) { color: var(--light-positive); }
 [data-theme="light"] :is(.academy-hero-figure figcaption, .lesson-heading, .lab-row, .explorer-info, .preparation details, .asset-fields, .asset-status-list li, .presentation-list li, .presentation-nav) { border-color: var(--light-border); }
 [data-theme="light"] :is(.twin-graph span:last-child, .lesson-footer button[aria-disabled="true"]) { background: #def4ec; color: var(--light-positive); border-color: #8dbfaf; }

@@ -24,7 +24,6 @@
 .home-context .button { white-space: normal; text-align: center; }
 .restart-home .team-section { padding-block: clamp(32px, 5vw, 62px); }
 .restart-home .team-list { margin-top: 18px; }
-.restart-home .nav-actions { gap: .4rem; }
 .home-language { position: relative; --language-surface: #182231; --language-border: #344056; --language-active: #294371; }
 .home-language button { display: flex; align-items: center; gap: .45rem; color: var(--ink); font-size: .79rem; font-weight: 680; }
 .home-language button svg:first-child { border-radius: 2px; }
