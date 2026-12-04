@@ -100,3 +100,31 @@ test('traduce integralmente i crediti e i link agli avvisi', async ({ page }) =>
   await page.getByRole('button', { name: 'Italiano', exact: true }).click()
   await expect(page.getByRole('heading', { name: 'Materiali e software' })).toBeVisible()
 })
+
+test('usa l’inglese nei percorsi interni e durante una simulazione', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('button', { name: /Lingua dell’interfaccia/ }).click()
+  await page.getByRole('button', { name: 'English', exact: true }).click()
+  for (const [route, heading] of [
+    ['builder', 'Choose a starting point'],
+    ['storico', 'Simulation history'],
+    ['officina', 'Choose an outage'],
+    ['academy/digital-twin', 'One factory, two representations.'],
+    ['academy/preparati', 'Final quiz'],
+    ['challenge', 'Available tasks'],
+    ['presentazione', 'The problem'],
+  ]) {
+    await page.goto('/#/' + route)
+    await expect(page.getByRole('heading', { name: heading, exact: true })).toBeVisible()
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en')
+  }
+
+  await page.goto('/#/simulatore/tutorial')
+  await expect(page.locator('.tutorial-card').getByRole('heading', { name: 'Choose an outage' })).toBeVisible()
+  await page.getByRole('button', { name: 'Skip tutorial' }).click()
+  await page.getByRole('button', { name: 'Simulate an outage' }).click()
+  await expect(page.getByText('2 lines stopped.', { exact: true })).toBeVisible()
+  await page.getByRole('button', { name: 'Compare recovery plans' }).click()
+  await expect(page.getByRole('heading', { name: 'First restart', exact: true })).toBeVisible()
+  await expect(page.getByText('Full recovery: 6 h 45 for both plans.', { exact: true })).toBeVisible()
+})

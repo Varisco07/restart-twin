@@ -1,3 +1,4 @@
+import { useInterfaceLanguage } from '../components/LanguageProvider'
 import { BookOpen, Check } from 'lucide-react'
 import { useLayoutEffect, useRef, useState } from 'react'
 import { tutorialSteps } from './tutorial'
@@ -10,6 +11,7 @@ export function GuidedTutorial({ step, canAdvance, previouslyCompleted, impact, 
   step: number; canAdvance: boolean; previouslyCompleted: boolean; impact: string
   onBack: () => void; onNext: () => void; onSkip: () => void
 }) {
+  const { t } = useInterfaceLanguage()
   const entry = tutorialSteps[step]
   const card = useRef<HTMLElement>(null)
   const heading = useRef<HTMLHeadingElement>(null)
@@ -108,17 +110,17 @@ export function GuidedTutorial({ step, canAdvance, previouslyCompleted, impact, 
   return <div className="tutorial-layer">
     <div className={layout?.target ? 'tutorial-spotlight' : 'tutorial-spotlight tutorial-shade'} style={layout?.target} aria-hidden="true"/>
     <aside className="tutorial-card" ref={card} style={layout ? { top: layout.card.top, left: layout.card.left, width: layout.card.width, maxHeight: layout.maxHeight } : undefined} aria-labelledby="tutorial-heading" aria-describedby="tutorial-description">
-      <div className="tutorial-meta"><span><BookOpen size={16}/> Tutorial guidato</span><span>{step + 1} / {tutorialSteps.length}</span></div>
-      <progress value={step + 1} max={tutorialSteps.length} aria-label="Passaggio corrente con totale"/>
-      <h2 id="tutorial-heading" tabIndex={-1} ref={heading}>{entry.title}</h2>
-      <p id="tutorial-description">{entry.description}{entry.target === 'impact' && ` ${impact}`}</p>
-      {step === 0 && previouslyCompleted && <p className="tutorial-note"><Check size={15}/> Tutorial già completato su questo dispositivo.</p>}
-      {action && <button className="text-link tutorial-action" onClick={focusControl}>{atControl ? 'Raggiungi di nuovo' : 'Vai al controllo'} · {action}</button>}
+      <div className="tutorial-meta"><span><BookOpen size={16}/> {t("Tutorial guidato")}</span><span>{step + 1} / {tutorialSteps.length}</span></div>
+      <progress value={step + 1} max={tutorialSteps.length} aria-label={t("Passaggio corrente con totale")}/>
+      <h2 id="tutorial-heading" tabIndex={-1} ref={heading}>{t(entry.title)}</h2>
+      <p id="tutorial-description">{t(entry.description)}{entry.target === 'impact' && ` ${impact}`}</p>
+      {step === 0 && previouslyCompleted && <p className="tutorial-note"><Check size={15}/> {t("Tutorial già completato su questo dispositivo.")}</p>}
+      {action && <button className="text-link tutorial-action" onClick={focusControl}>{t(atControl ? 'Raggiungi di nuovo' : 'Vai al controllo')} · {t(action)}</button>}
       <div className="tutorial-controls">
-        <button className="button button-outline" onClick={onBack} disabled={step === 0}>Indietro</button>
-        <button className="button button-primary" onClick={onNext} disabled={!canAdvance}>{last ? 'Termina tutorial' : 'Avanti'}</button>
+        <button className="button button-outline" onClick={onBack} disabled={step === 0}>{t("Indietro")}</button>
+        <button className="button button-primary" onClick={onNext} disabled={!canAdvance}>{t(last ? 'Termina tutorial' : 'Avanti')}</button>
       </div>
-      <button className="text-link tutorial-skip" onClick={onSkip}>Salta tutorial</button>
+      <button className="text-link tutorial-skip" onClick={onSkip}>{t("Salta tutorial")}</button>
     </aside>
   </div>
 }

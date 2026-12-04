@@ -1,3 +1,4 @@
+import { useInterfaceLanguage } from '../components/LanguageProvider'
 import { useState } from 'react'
 import { trackExampleScenario } from '../components/analytics'
 import { Workspace } from './Workspace'
@@ -13,17 +14,18 @@ const events = [
 const template = templates.find(item => item.id === 'manufacturing')!
 
 export function ExampleFactory() {
+  const { t } = useInterfaceLanguage()
   const [eventIndex, setEventIndex] = useState(0)
   const [run, setRun] = useState<RunInput>()
   return <Workspace title={template.factory.name} subtitle="Fabbrica manifatturiera dimostrativa con dati sintetici.">
     <section className="panel work-panel">
-      <h2>Scegli un guasto</h2>
-      <label>Interruzione
+      <h2>{t("Scegli un guasto")}</h2>
+      <label>{t("Interruzione")}
         <select value={eventIndex} onChange={event => setEventIndex(Number(event.target.value))}>
-          {events.map((item, index) => <option value={index} key={item.name}>{item.name}</option>)}
+          {events.map((item, index) => <option value={index} key={item.name}>{t(item.name)}</option>)}
         </select>
       </label>
-      <p>{events[eventIndex].description}</p>
+      <p>{t(events[eventIndex].description)}</p>
       <button className="button button-primary" onClick={() => {
         trackExampleScenario(eventIndex)
         setRun({
@@ -31,8 +33,8 @@ export function ExampleFactory() {
           event: events[eventIndex],
           durationPercent: 100,
         })
-      }}>Simula interruzione</button>
-      <a className="text-link" href="#/simulatore">Torna alla Cartiera Aurora</a>
+      }}>{t("Simula interruzione")}</button>
+      <a className="text-link" href="#/simulatore">{t("Torna alla Cartiera Aurora")}</a>
     </section>
     {run && <RunResult key={run.event.name} input={run}/>}
   </Workspace>

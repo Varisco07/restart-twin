@@ -1,5 +1,4 @@
-import { useLanguage } from '../components/LanguageProvider'
-import { interfaceEnglish } from '../components/interfaceEnglish'
+import { useInterfaceLanguage } from '../components/LanguageProvider'
 import { SiteHeader } from '../components/SiteHeader'
 import { SiteFooter } from '../components/SiteFooter'
 import type { ReactNode } from 'react'
@@ -7,8 +6,7 @@ import '../components/simulator.css'
 import './workspace.css'
 
 export function Workspace({ title, subtitle, children }: { title: string; subtitle: string; children: ReactNode }) {
-  const { language } = useLanguage()
-  const t = language === 'en' ? interfaceEnglish : (text: string) => text
+  const { language, t } = useInterfaceLanguage()
   const page = location.hash.split('/')[1]
   return <div className="site workspace">
     <SiteHeader page={page}/>

@@ -156,6 +156,7 @@ export function makeReport(input: RunInput, goal: Goal) {
   start('Sintesi per la direzione', false)
   paragraph(factory.name, 23, true)
   paragraph(event.name, 12, true)
+  paragraph(`Report generato il ${new Intl.DateTimeFormat('it-IT', { dateStyle: 'long' }).format(new Date())} · Scenario dimostrativo`)
   paragraph(`Obiettivo selezionato: ${goals[goal].label}. ${evaluatedPlanDescription} ${explanation.reason}`)
   paragraph(explanation.financial, 11, true)
   paragraph(explanation.timing + ' ' + explanation.completion)

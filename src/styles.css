@@ -211,3 +211,10 @@ h1, h2, h3 { font-family: var(--display); margin: 0; font-weight: 620; letter-sp
 .theme-switching *::after {
   transition: none !important;
 }
+
+.nav-resources { position: relative; font-size: .9rem; }
+.nav-resources summary { cursor: pointer; color: var(--ink); min-height: 36px; align-content: center; }
+.nav-resource-links { position: absolute; inset: 100% 0 auto auto; display: grid; padding: 8px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; }
+.nav-resource-links a { padding: 8px; }
+@media (min-width: 761px) and (max-width: 900px) { .site-header .site-nav { gap: 10px; } .site-header .site-nav a { font-size: .8rem; } }
+@media (max-width: 760px) { .nav-resource-links { position: static; } }

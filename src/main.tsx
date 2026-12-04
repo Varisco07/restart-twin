@@ -3,7 +3,7 @@ import { createRoot } from 'react-dom/client'
 import './styles.css'
 import './themes.css'
 import { trackPage } from './components/analytics'
-import { LanguageProvider } from './components/LanguageProvider'
+import { LanguageProvider, useInterfaceLanguage } from './components/LanguageProvider'
 import { Home } from './components/Home'
 
 import Simulator from './components/Simulator'
@@ -19,6 +19,7 @@ import { Workspace } from './workspace/Workspace'
 import { PageRecovery } from './components/PageRecovery'
 
 function App() {
+  const { t } = useInterfaceLanguage()
   const [hash, setHash] = useState(location.hash)
   const [, route, detail] = hash.split('/')
   const page = ['simulatore', 'academy', 'builder', 'challenge', 'storico', 'presentazione', 'crediti', 'condivisa', 'officina'].includes(route) ? route : hash.startsWith('#/') && hash !== '#/' ? 'not-found' : 'home'
@@ -49,7 +50,7 @@ function App() {
     case 'officina': return <ExampleFactory/>
     case 'condivisa': return <SharedRun key={hash} payload={detail}/>
     case 'not-found': return <Workspace title="Pagina non trovata" subtitle="Questo indirizzo non corrisponde a una pagina di Restart Twin.">
-      <a className="text-link" href="#">Torna alla Home</a>
+      <a className="text-link" href="#">{t('Torna alla Home')}</a>
     </Workspace>
     case 'crediti': return <Credits/>
     default: return <Home/>

@@ -1,3 +1,4 @@
+import { useInterfaceLanguage } from '../components/LanguageProvider'
 import { useState } from 'react'
 
 const questions = [
@@ -7,6 +8,7 @@ const questions = [
 ]
 
 export function AcademyQuiz() {
+  const { t } = useInterfaceLanguage()
   const [answers, setAnswers] = useState<Record<number, number>>({})
   const [submitted, setSubmitted] = useState(false)
   const [name, setName] = useState('')
@@ -25,22 +27,22 @@ export function AcademyQuiz() {
   }
 
   return <section className="panel work-panel" aria-labelledby="academy-quiz-title">
-    <h3 id="academy-quiz-title">Quiz finale</h3>
-    <p>Rispondi alle tre domande per scaricare l’attestato del percorso.</p>
+    <h3 id="academy-quiz-title">{t("Quiz finale")}</h3>
+    <p>{t("Rispondi alle tre domande per scaricare l’attestato del percorso.")}</p>
     <form className="academy-quiz" onSubmit={event => { event.preventDefault(); setSubmitted(true) }}>
       {questions.map(({ title, options, answer }, index) => <fieldset key={title}>
-        <legend>{title}</legend>
+        <legend>{t(title)}</legend>
         {options.map((option, value) => <label className="check-inline" key={option}>
           <input type="radio" name={`academy-question-${index}`} checked={answers[index] === value} onChange={() => { setAnswers(previous => ({ ...previous, [index]: value })); setSubmitted(false) }} required/>
-          {option}
+          {t(option)}
         </label>)}
-        {submitted && answers[index] !== answer && <p>Ripassa il modulo e prova un’altra risposta.</p>}
+        {submitted && answers[index] !== answer && <p>{t("Ripassa il modulo e prova un’altra risposta.")}</p>}
       </fieldset>)}
-      <button className="button button-primary">Verifica le risposte</button>
+      <button className="button button-primary">{t("Verifica le risposte")}</button>
     </form>
-    {submitted && <p role="status">{score} risposte corrette su {questions.length}.</p>}
-    {complete && <label>Nome da stampare nell’attestato<input value={name} maxLength={70} onChange={event => setName(event.target.value)}/></label>}
-    {complete && <button className="button button-outline" disabled={!name.trim()} onClick={() => void download()}>Scarica attestato PDF</button>}
-    {notice && <p role="status">{notice}</p>}
+    {submitted && <p role="status">{t('{count} risposte corrette su {total}.', { count: score, total: questions.length })}</p>}
+    {complete && <label>{t("Nome da stampare nell’attestato")}<input value={name} maxLength={70} onChange={event => setName(event.target.value)}/></label>}
+    {complete && <button className="button button-outline" disabled={!name.trim()} onClick={() => void download()}>{t("Scarica attestato PDF")}</button>}
+    {notice && <p role="status">{t(notice)}</p>}
   </section>
 }

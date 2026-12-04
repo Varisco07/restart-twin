@@ -1,3 +1,5 @@
+import { internalLabels } from './internalEnglish'
+
 const labels: Record<string, string> = {
   'Factory Builder': 'Factory Builder',
   'Crea un’azienda virtuale in tre passaggi. I dati restano in questo browser.': 'Build a virtual company in three steps. Your data stays in this browser.',
@@ -77,8 +79,16 @@ const labels: Record<string, string> = {
   'Le linee perdono la connessione. Dopo il ripristino della rete, ciascuna richiede una procedura di riavvio.': 'The lines lose connection. Once the network is restored, each line needs to be restarted.',
   'Ricette e dati di lavorazione sono indisponibili. La linea C rimane operativa.': 'Recipes and production data are unavailable. Line C remains operational.',
   'I server di fabbrica e il servizio di backup sono fermi contemporaneamente.': 'The factory servers and backup service are both offline.',
+  'Riepilogo prima dell’avvio': 'Review before running',
+  'Bloccato da una dipendenza': 'Blocked by a dependency',
+  'In attesa di intervento': 'Waiting for recovery work',
+  'Ritorno operativo previsto a {time}': 'Expected back online at {time}',
+  'Linee collegate': 'Connected production lines',
+  'Velocità di riproduzione': 'Playback speed',
+  'Differenza rispetto al piano di riferimento': 'Change from the baseline plan',
+  ...internalLabels,
 }
 
 export function interfaceEnglish(text: string) {
-  return labels[text] ?? text
+  return Object.hasOwn(labels, text) ? labels[text] : text
 }

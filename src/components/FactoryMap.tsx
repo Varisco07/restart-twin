@@ -1,3 +1,4 @@
+import { useInterfaceLanguage } from './LanguageProvider'
 import { lines, services } from '../simulation/data'
 import type { ComponentId } from '../simulation/data'
 import { statusAt } from '../simulation/engine'
@@ -57,6 +58,7 @@ function MachineLine({ y, variant, light }: { y: number; variant: number; light:
 export function FactoryMap({ plan, minute, selected, onSelect, connections }: {
   plan?: Plan; minute: number; selected: ComponentId; onSelect: (id: ComponentId) => void; connections: boolean
 }) {
+  const { t } = useInterfaceLanguage()
   const servicePositions = [52, 151, 250, 349]
   const linePositions = [86, 142, 198]
   function interactive(id: ComponentId, name: string) {
@@ -65,7 +67,7 @@ export function FactoryMap({ plan, minute, selected, onSelect, connections }: {
       role: 'button',
       tabIndex: 0,
       'aria-pressed': selected === id,
-      'aria-label': `${name}, ${statusLabel[statusAt(plan, id, minute)]}`,
+      'aria-label': `${t(name)}, ${t(statusLabel[statusAt(plan, id, minute)])}`,
       onClick: () => onSelect(id),
       onKeyDown: (event: React.KeyboardEvent) => {
         if (event.key === 'Enter' || event.key === ' ') {
@@ -76,7 +78,7 @@ export function FactoryMap({ plan, minute, selected, onSelect, connections }: {
     }
   }
 
-  return <svg className="factory-map" viewBox="35 2 680 346" aria-label="Modellino isometrico interattivo della Cartiera Aurora">
+  return <svg className="factory-map" viewBox="35 2 680 346" aria-label={t("Modellino isometrico interattivo della Cartiera Aurora")}>
     <defs>
       <linearGradient id="factory-floor" x1="0" x2="1" y2="1"><stop stopColor="#1d3248"/><stop offset="1" stopColor="#121e2e"/></linearGradient>
       <linearGradient id="paper-roll" x2="1" y2="1"><stop stopColor="#819dae"/><stop offset=".55" stopColor="#d8e4e9"/><stop offset="1" stopColor="#7291a7"/></linearGradient>

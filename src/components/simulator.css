@@ -242,3 +242,15 @@ input[type="range"]:disabled { cursor: not-allowed; }
 .impact-summary strong { color: #fff; }
 .impact-next .button { min-height: 44px; }
 .recovery-plan li.recovery-difference { background: #20394c; box-shadow: inset 3px 0 #83d8ca; padding-inline: .5rem; font-weight: 650; }
+
+.sim-content .factory-map { max-height: clamp(290px, 42vw, 560px); }
+.plan-timeline { display: grid; gap: .75rem; margin-block: 1rem; }
+.plan-timeline-row { display: grid; gap: .35rem; padding-top: .5rem; border-top: 1px solid var(--line); }
+.plan-timeline-row svg { width: 100%; height: 26px; }
+.plan-timeline-row summary { cursor: pointer; color: var(--blue-light); }
+.plan-timeline-scale { display: flex; justify-content: space-between; color: var(--muted); font-variant-numeric: tabular-nums; }
+@media (min-width: 1024px) { .summary-panels { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+.timeline-actions { flex-wrap: wrap; }
+.timeline-actions > label { min-width: 0; max-width: 100%; }
+.timeline-actions > label:not(.select-wrap) select { width: auto; }

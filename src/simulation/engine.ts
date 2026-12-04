@@ -181,11 +181,26 @@ export const minutes = (value: number) => value === 0 ? '0 min' : value < 60 ? `
 export const decimal = (value: number) => new Intl.NumberFormat('it-IT', { maximumFractionDigits: 1 }).format(value)
 export const euros = (value: number) => new Intl.NumberFormat('it-IT', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(value)
 
-export function outcome(traditional: Plan, selected: Plan, goal: Goal) {
+export function outcome(traditional: Plan, selected: Plan, goal: Goal, english = false) {
   const delta = Math.round((traditional.loss - selected.loss) * 100) / 100
   const restart = traditional.restart - selected.restart
   const full = traditional.full - selected.full
   const firstLine = selected.steps.find(step => step.end === selected.restart)
+  if (english) return {
+    reason: {
+      economic: 'The model prioritises a lower estimated value of lost production.',
+      quick: 'The model prioritises the earliest first restart.',
+      balanced: 'The model weighs lost production, restart timing and production priorities.',
+    }[goal],
+    financial: delta === 0 ? 'Both plans estimate the same value of lost production.'
+      : `${delta > 0 ? 'Restart Twin' : 'The services-first plan'} estimates ${euros(Math.abs(delta))} less lost production.`,
+    timing: !selected.restart ? 'No line stops.' : restart === 0 ? 'The first line restarts at the same time.'
+      : `The first line restarts ${minutes(Math.abs(restart))} ${restart > 0 ? 'earlier' : 'later'} with Restart Twin.`,
+    completion: full === 0 ? 'Full recovery takes the same time.'
+      : `Full recovery takes ${minutes(Math.abs(full))} ${full > 0 ? 'less' : 'more'} with Restart Twin.`,
+    next: firstLine && selected.restart ? `Check the prerequisites and team availability for the first restart at ${minutes(selected.restart)}.`
+      : 'Consider checking the services that remain unavailable.',
+  }
   return {
     reason: goals[goal].description,
     financial: delta > 0 ? `Il piano Restart Twin stima ${euros(delta)} in meno di produzione mancata.` : delta < 0 ? `Il piano «${referencePlanLabel}» è più conveniente per questo indicatore, di ${euros(-delta)}.` : 'I due piani stimano lo stesso valore della produzione mancata.',

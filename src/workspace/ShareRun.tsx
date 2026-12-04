@@ -1,5 +1,4 @@
-import { useLanguage } from '../components/LanguageProvider'
-import { interfaceEnglish } from '../components/interfaceEnglish'
+import { useInterfaceLanguage } from '../components/LanguageProvider'
 import { useState } from 'react'
 import { Link2 } from 'lucide-react'
 import type { RunInput } from '../simulation/model'
@@ -7,8 +6,7 @@ import type { Goal } from '../simulation/engine'
 import { shareFragment } from './share'
 
 export function ShareRun({ input, goal }: { input: RunInput; goal: Goal }) {
-  const { language } = useLanguage()
-  const t = language === 'en' ? interfaceEnglish : (text: string) => text
+  const { t } = useInterfaceLanguage()
   const [open, setOpen] = useState(false)
   const [notice, setNotice] = useState('')
   const url = open ? new URL(shareFragment(input, goal), location.href).href : ''

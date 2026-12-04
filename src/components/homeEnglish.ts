@@ -1,4 +1,14 @@
 const english: Record<string, string> = {
+  'Risorse': 'Resources',
+  'Decidi cosa far ripartire': 'Decide what to restart',
+  'per primo.': 'first.',
+  'Simula un guasto industriale e confronta i piani di ripartenza prima di impegnare le squadre sul campo.': 'Simulate an industrial outage and compare recovery plans before assigning teams in the field.',
+  'Prova il simulatore': 'Try the simulator',
+  'Scopri come funziona': 'See how it works',
+  'Tre linee operative prima del guasto. Quando il data center si ferma, una linea continua a produrre. Una squadra deve decidere da dove ripartire.': 'Three lines are online before the outage. When the data centre goes down, one line keeps producing. One team must decide where to start.',
+  'Dati sintetici. Il valore della produzione mancata è una stima del modello.': 'Synthetic data. The value of lost production is a model estimate.',
+  'Il ripristino completo dura uguale. Anticipare la prima linea riduce la produzione mancata.': 'Full recovery takes the same time. Restarting the first line sooner reduces lost production.',
+
   'Vai al contenuto': 'Skip to content',
   'Navigazione principale': 'Main navigation',
   'Come funziona': 'How it works',

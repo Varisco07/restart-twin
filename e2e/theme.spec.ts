@@ -45,6 +45,7 @@ test('il tema scelto resta durante la navigazione e si applica a un’altra sche
   await other.goto('/#/storico')
   await page.bringToFront()
   await theme.click()
+  await page.getByText('Risorse', { exact: true }).click()
   await page.getByRole('link', { name: 'Academy', exact: true }).click()
   await expect(theme).toHaveAttribute('aria-pressed', 'true')
   await expect(page.locator('.site-header')).toHaveCSS('background-color', 'rgb(255, 255, 255)')
